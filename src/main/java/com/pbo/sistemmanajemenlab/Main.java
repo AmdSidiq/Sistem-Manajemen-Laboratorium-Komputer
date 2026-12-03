@@ -342,7 +342,9 @@ public class Main {
             cmbKategori.setPrefWidth(220);
 
             TextField txtId = new TextField();
-            txtId.setPromptText("Contoh: PC-006 atau PRJ-006");
+            txtId.setPromptText("Otomatis setelah pilih kategori");
+            txtId.setEditable(false);
+            txtId.setStyle("-fx-background-color: #EEEEEE;");
 
             TextField txtNama = new TextField();
             txtNama.setPromptText("Contoh: PC Workstation Lab 2");
@@ -434,11 +436,10 @@ public class Main {
             // ==================== TABEL DATA ALAT ====================
             tableAlat = new TableView<>();
             tableAlat.setPrefHeight(280);
-            tableAlat.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+            tableAlat.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
 
             TableColumn<DataAlatRow, String> colId = new TableColumn<>("ID");
             colId.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAlat().getIdAlat()));
-            colId.setMaxWidth(90);
 
             TableColumn<DataAlatRow, String> colNama = new TableColumn<>("Nama Alat");
             colNama.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAlat().getNamaAlat()));
@@ -448,11 +449,10 @@ public class Main {
 
             TableColumn<DataAlatRow, String> colKondisi = new TableColumn<>("Kondisi");
             colKondisi.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getAlat().getKondisi()));
-            colKondisi.setMaxWidth(110);
 
             TableColumn<DataAlatRow, String> colJumlah = new TableColumn<>("Jumlah");
             colJumlah.setCellValueFactory(data -> new SimpleStringProperty(String.valueOf(data.getValue().getJumlah())));
-            colJumlah.setMaxWidth(75);
+            colJumlah.setStyle("-fx-alignment: CENTER;");
 
             TableColumn<DataAlatRow, String> colSpesifikasi = new TableColumn<>("Spesifikasi");
             colSpesifikasi.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getSpesifikasi()));
@@ -460,16 +460,16 @@ public class Main {
             TableColumn<DataAlatRow, String> colStatus = new TableColumn<>("Status");
             colStatus.setCellValueFactory(data -> new SimpleStringProperty(
                     data.getValue().getAlat().isTersedia() ? "Tersedia" : "Dipinjam"));
-            colStatus.setMaxWidth(95);
+            colStatus.setStyle("-fx-alignment: CENTER;");
 
             TableColumn<DataAlatRow, String> colUpdatedBy = new TableColumn<>("Diubah Oleh");
             colUpdatedBy.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getUpdatedBy()));
-            colUpdatedBy.setMaxWidth(110);
 
             tableAlat.getColumns().addAll(colId, colNama, colKategori, colKondisi, colJumlah, colSpesifikasi, colStatus, colUpdatedBy);
 
             filteredData = new FilteredList<>(masterData, p -> true);
             tableAlat.setItems(filteredData);
+            sesuaikanLebarKolom(tableAlat);
 
             // ==================== EVENT HANDLING ====================
 
@@ -482,6 +482,10 @@ public class Main {
                 gridKomputer.setManaged(isKomputer);
                 gridProyektor.setVisible(isProyektor);
                 gridProyektor.setManaged(isProyektor);
+
+                if (selected != null && tableAlat.getSelectionModel().getSelectedItem() == null) {
+                    txtId.setText(generateIdAlat(selected));
+                }
             });
 
             tableAlat.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
@@ -562,23 +566,18 @@ public class Main {
 
             btnTambah.setOnAction(e -> {
                 String kategori = cmbKategori.getValue();
-                String id = txtId.getText().trim();
                 String nama = txtNama.getText().trim();
                 String kondisi = cmbKondisi.getValue();
                 String strJumlah = txtJumlah.getText().trim();
                 String updatedBy = txtUpdatedBy.getText().trim();
 
-                if (kategori == null || id.isEmpty() || nama.isEmpty() || kondisi == null || strJumlah.isEmpty() || updatedBy.isEmpty()) {
-                    tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Seluruh kolom umum (Kategori, ID, Nama, Kondisi, Jumlah, Diubah Oleh) wajib diisi!");
+                if (kategori == null || nama.isEmpty() || kondisi == null || strJumlah.isEmpty() || updatedBy.isEmpty()) {
+                    tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Seluruh kolom umum (Kategori, Nama, Kondisi, Jumlah, Diubah Oleh) wajib diisi!");
                     return;
                 }
 
-                for (DataAlatRow row : masterData) {
-                    if (row.getAlat().getIdAlat().equalsIgnoreCase(id)) {
-                        tampilkanAlert(Alert.AlertType.WARNING, "ID Duplikat", "Alat dengan ID '" + id + "' sudah ada di tabel!");
-                        return;
-                    }
-                }
+                String id = generateIdAlat(kategori);
+                txtId.setText(id);
 
                 int jumlah;
                 try {
@@ -610,6 +609,7 @@ public class Main {
                         }
                         Alat baru = new Komputer(id, nama, kondisi, processor, ram, storage);
                         masterData.add(new DataAlatRow(baru, jumlah, updatedBy));
+                        sesuaikanLebarKolom(tableAlat);
                         tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil", "Data Komputer '" + nama + "' berhasil ditambahkan!");
                         aksiReset.run();
                     } catch (NumberFormatException ex) {
@@ -632,6 +632,7 @@ public class Main {
                         }
                         Alat baru = new Proyektor(id, nama, kondisi, resolusi, lumens);
                         masterData.add(new DataAlatRow(baru, jumlah, updatedBy));
+                        sesuaikanLebarKolom(tableAlat);
                         tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil", "Data Proyektor '" + nama + "' berhasil ditambahkan!");
                         aksiReset.run();
                     } catch (NumberFormatException ex) {
@@ -695,6 +696,7 @@ public class Main {
                         selected.setJumlah(jumlah);
                         selected.setUpdatedBy(updatedBy);
                         tableAlat.refresh();
+                        sesuaikanLebarKolom(tableAlat);
                         tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil", "Data alat '" + id + "' berhasil diperbarui!");
                         aksiReset.run();
                     } catch (NumberFormatException ex) {
@@ -721,6 +723,7 @@ public class Main {
                         selected.setJumlah(jumlah);
                         selected.setUpdatedBy(updatedBy);
                         tableAlat.refresh();
+                        sesuaikanLebarKolom(tableAlat);
                         tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil", "Data alat '" + id + "' berhasil diperbarui!");
                         aksiReset.run();
                     } catch (NumberFormatException ex) {
@@ -783,10 +786,33 @@ public class Main {
             root.setPadding(new Insets(15));
             VBox.setVgrow(tableAlat, Priority.ALWAYS);
 
-            Scene scene = new Scene(root, 960, 680);
+            Scene scene = new Scene(root, 1120, 700);
             primaryStage.setTitle("Sistem Manajemen Laboratorium Komputer");
+            primaryStage.setMinWidth(900);
             primaryStage.setScene(scene);
             primaryStage.show();
+        }
+
+        private void sesuaikanLebarKolom(TableView<DataAlatRow> table) {
+            for (TableColumn<DataAlatRow, ?> col : table.getColumns()) {
+                javafx.scene.text.Text textHeader = new javafx.scene.text.Text(col.getText());
+                double maxLebar = textHeader.getLayoutBounds().getWidth();
+
+                for (int i = 0; i < table.getItems().size(); i++) {
+                    Object cellData = col.getCellData(i);
+                    if (cellData != null) {
+                        javafx.scene.text.Text textCell = new javafx.scene.text.Text(cellData.toString());
+                        double lebarCell = textCell.getLayoutBounds().getWidth();
+                        if (lebarCell > maxLebar) {
+                            maxLebar = lebarCell;
+                        }
+                    }
+                }
+
+                double lebarFinal = maxLebar + 30.0;
+                col.setPrefWidth(lebarFinal);
+                col.setMinWidth(lebarFinal);
+            }
         }
 
         private void isiDataAwal() {
@@ -797,6 +823,25 @@ public class Main {
             masterData.add(new DataAlatRow(new Proyektor("PRJ-001", "Proyektor Epson EB-E01", "Baik", "1024x768 (XGA)", 3300), 2, "Admin"));
             masterData.add(new DataAlatRow(new Proyektor("PRJ-002", "Proyektor BenQ MX560", "Baik", "1920x1080 (Full HD)", 4000), 1, "Petugas"));
             masterData.add(new DataAlatRow(new Proyektor("PRJ-003", "Proyektor InFocus IN112x", "Rusak Ringan", "800x600 (SVGA)", 3800), 1, "Petugas"));
+        }
+
+        private String generateIdAlat(String kategori) {
+            String prefix = "Komputer / PC Lab".equals(kategori) ? "PC-" : "PRJ-";
+            int maxNum = 0;
+            for (DataAlatRow row : masterData) {
+                String existingId = row.getAlat().getIdAlat();
+                if (existingId != null && existingId.toUpperCase().startsWith(prefix)) {
+                    try {
+                        int num = Integer.parseInt(existingId.substring(prefix.length()));
+                        if (num > maxNum) {
+                            maxNum = num;
+                        }
+                    } catch (NumberFormatException ignored) {
+                        // Abaikan ID lama yang tidak mengikuti pola angka
+                    }
+                }
+            }
+            return String.format("%s%03d", prefix, maxNum + 1);
         }
 
         private void tampilkanAlert(Alert.AlertType tipe, String judul, String pesan) {
