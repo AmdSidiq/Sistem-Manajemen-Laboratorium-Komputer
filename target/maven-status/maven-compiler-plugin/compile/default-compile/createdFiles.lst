@@ -1,9 +1,12 @@
-com\pbo\sistemmanajemenlab\Main$DataAlatGui$DataAlatRow.class
+com\pbo\sistemmanajemenlab\model\InventarisModel.class
 com\pbo\sistemmanajemenlab\PrimaryController.class
 com\pbo\sistemmanajemenlab\model\Proyektor.class
+com\pbo\sistemmanajemenlab\view\DataAlatView.class
 com\pbo\sistemmanajemenlab\Main.class
 com\pbo\sistemmanajemenlab\SecondaryController.class
+com\pbo\sistemmanajemenlab\model\DataAlatRow.class
 com\pbo\sistemmanajemenlab\model\Alat.class
+com\pbo\sistemmanajemenlab\controller\DataAlatController.class
 com\pbo\sistemmanajemenlab\model\Komputer.class
 com\pbo\sistemmanajemenlab\Launcher.class
 module-info.class
