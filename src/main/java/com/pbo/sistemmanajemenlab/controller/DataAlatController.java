@@ -16,6 +16,10 @@ import javafx.scene.control.Alert;
  */
 public class DataAlatController {
 
+    private static final String JUDUL_PERINGATAN = "Peringatan";
+    private static final String JUDUL_BERHASIL = "Berhasil";
+    private static final String JUDUL_ERROR_FORMAT = "Kesalahan Format";
+
     private final InventarisModel model;
     private final DataAlatView view;
     private final FilteredList<DataAlatRow> filteredData;
@@ -56,7 +60,7 @@ public class DataAlatController {
         });
 
         view.getBtnReset().setOnAction(e -> view.resetForm());
-        view.getBtnTambah().setOnAction(e -> tanganiTambah());
+        view.getBtnTambah().setOnAction(e -> tanganiSimpanAtauEdit(null));
         view.getBtnEdit().setOnAction(e -> tanganiEdit());
         view.getBtnHapus().setOnAction(e -> tanganiHapus());
         view.getBtnTogglePinjam().setOnAction(e -> tanganiTogglePinjam());
@@ -110,7 +114,17 @@ public class DataAlatController {
         filteredData.setPredicate(row -> model.cocokDenganKataKunci(row, keyword));
     }
 
-    private void tanganiTambah() {
+    private void tanganiEdit() {
+        DataAlatRow selected = view.getTableAlat().getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN,
+                    "Pilih terlebih dahulu baris data alat di tabel yang ingin diubah!");
+            return;
+        }
+        tanganiSimpanAtauEdit(selected);
+    }
+
+    private void tanganiSimpanAtauEdit(DataAlatRow targetEdit) {
         String kategori = view.getCmbKategori().getValue();
         String nama = view.getTxtNama().getText().trim();
         String kondisi = view.getCmbKondisi().getValue();
@@ -118,7 +132,7 @@ public class DataAlatController {
         String updatedBy = view.getTxtUpdatedBy().getText().trim();
 
         if (kategori == null || nama.isEmpty() || kondisi == null || strJumlah.isEmpty() || updatedBy.isEmpty()) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan",
+            view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN,
                     "Seluruh kolom umum (Kategori, Nama, Kondisi, Jumlah, Diubah Oleh) wajib diisi!");
             return;
         }
@@ -130,22 +144,23 @@ public class DataAlatController {
 
         try {
             if (InventarisModel.KATEGORI_KOMPUTER.equals(kategori)) {
-                simpanKomputerBaru(nama, kondisi, jumlah, updatedBy);
+                prosesKomputer(targetEdit, nama, kondisi, jumlah, updatedBy);
             } else if (InventarisModel.KATEGORI_PROYEKTOR.equals(kategori)) {
-                simpanProyektorBaru(nama, kondisi, jumlah, updatedBy);
+                prosesProyektor(targetEdit, nama, kondisi, jumlah, updatedBy);
             }
         } catch (IllegalArgumentException ex) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", ex.getMessage());
+            view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN, ex.getMessage());
         }
     }
 
-    private void simpanKomputerBaru(String nama, String kondisi, int jumlah, String updatedBy) {
+    private void prosesKomputer(DataAlatRow targetEdit, String nama, String kondisi, int jumlah, String updatedBy) {
         String processor = view.getTxtProcessor().getText().trim();
         String strRam = view.getTxtRam().getText().trim();
         String storage = view.getTxtStorage().getText().trim();
 
         if (processor.isEmpty() || strRam.isEmpty() || storage.isEmpty()) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Seluruh kolom spesifikasi Komputer wajib diisi!");
+            view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN,
+                    "Seluruh kolom spesifikasi Komputer wajib diisi!");
             return;
         }
 
@@ -154,19 +169,26 @@ public class DataAlatController {
             return;
         }
 
-        DataAlatRow baru = model.tambahKomputer(nama, kondisi, jumlah, updatedBy, processor, ram, storage);
-        view.sesuaikanLebarKolom();
-        view.tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil",
-                "Data Komputer '" + baru.getAlat().getNamaAlat() + "' (" + baru.getAlat().getIdAlat() + ") berhasil ditambahkan!");
-        view.resetForm();
+        String pesanSukses;
+        if (targetEdit == null) {
+            DataAlatRow baru = model.tambahKomputer(nama, kondisi, jumlah, updatedBy, processor, ram, storage);
+            pesanSukses = "Data Komputer '" + baru.getAlat().getNamaAlat() + "' (" + baru.getAlat().getIdAlat() + ") berhasil ditambahkan!";
+        } else {
+            model.editKomputer(targetEdit, nama, kondisi, jumlah, updatedBy, processor, ram, storage);
+            view.getTableAlat().refresh();
+            pesanSukses = "Data alat '" + targetEdit.getAlat().getIdAlat() + "' berhasil diperbarui!";
+        }
+
+        selesaikanOperasiData(pesanSukses);
     }
 
-    private void simpanProyektorBaru(String nama, String kondisi, int jumlah, String updatedBy) {
+    private void prosesProyektor(DataAlatRow targetEdit, String nama, String kondisi, int jumlah, String updatedBy) {
         String resolusi = view.getTxtResolusi().getText().trim();
         String strLumens = view.getTxtLumens().getText().trim();
 
         if (resolusi.isEmpty() || strLumens.isEmpty()) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Seluruh kolom spesifikasi Proyektor wajib diisi!");
+            view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN,
+                    "Seluruh kolom spesifikasi Proyektor wajib diisi!");
             return;
         }
 
@@ -175,97 +197,29 @@ public class DataAlatController {
             return;
         }
 
-        DataAlatRow baru = model.tambahProyektor(nama, kondisi, jumlah, updatedBy, resolusi, lumens);
-        view.sesuaikanLebarKolom();
-        view.tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil",
-                "Data Proyektor '" + baru.getAlat().getNamaAlat() + "' (" + baru.getAlat().getIdAlat() + ") berhasil ditambahkan!");
-        view.resetForm();
+        String pesanSukses;
+        if (targetEdit == null) {
+            DataAlatRow baru = model.tambahProyektor(nama, kondisi, jumlah, updatedBy, resolusi, lumens);
+            pesanSukses = "Data Proyektor '" + baru.getAlat().getNamaAlat() + "' (" + baru.getAlat().getIdAlat() + ") berhasil ditambahkan!";
+        } else {
+            model.editProyektor(targetEdit, nama, kondisi, jumlah, updatedBy, resolusi, lumens);
+            view.getTableAlat().refresh();
+            pesanSukses = "Data alat '" + targetEdit.getAlat().getIdAlat() + "' berhasil diperbarui!";
+        }
+
+        selesaikanOperasiData(pesanSukses);
     }
 
-    private void tanganiEdit() {
-        DataAlatRow selected = view.getTableAlat().getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan",
-                    "Pilih terlebih dahulu baris data alat di tabel yang ingin diubah!");
-            return;
-        }
-
-        String kategori = view.getCmbKategori().getValue();
-        String nama = view.getTxtNama().getText().trim();
-        String kondisi = view.getCmbKondisi().getValue();
-        String strJumlah = view.getTxtJumlah().getText().trim();
-        String updatedBy = view.getTxtUpdatedBy().getText().trim();
-
-        if (kategori == null || nama.isEmpty() || kondisi == null || strJumlah.isEmpty() || updatedBy.isEmpty()) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Seluruh kolom umum wajib diisi!");
-            return;
-        }
-
-        Integer jumlah = parseAngkaPositif(strJumlah, "Jumlah");
-        if (jumlah == null) {
-            return;
-        }
-
-        try {
-            if (InventarisModel.KATEGORI_KOMPUTER.equals(kategori)) {
-                perbaruiKomputer(selected, nama, kondisi, jumlah, updatedBy);
-            } else if (InventarisModel.KATEGORI_PROYEKTOR.equals(kategori)) {
-                perbaruiProyektor(selected, nama, kondisi, jumlah, updatedBy);
-            }
-        } catch (IllegalArgumentException ex) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", ex.getMessage());
-        }
-    }
-
-    private void perbaruiKomputer(DataAlatRow selected, String nama, String kondisi, int jumlah, String updatedBy) {
-        String processor = view.getTxtProcessor().getText().trim();
-        String strRam = view.getTxtRam().getText().trim();
-        String storage = view.getTxtStorage().getText().trim();
-
-        if (processor.isEmpty() || strRam.isEmpty() || storage.isEmpty()) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Seluruh kolom spesifikasi Komputer wajib diisi!");
-            return;
-        }
-
-        Integer ram = parseAngkaPositif(strRam, "RAM");
-        if (ram == null) {
-            return;
-        }
-
-        model.editKomputer(selected, nama, kondisi, jumlah, updatedBy, processor, ram, storage);
-        view.getTableAlat().refresh();
+    private void selesaikanOperasiData(String pesanSukses) {
         view.sesuaikanLebarKolom();
-        view.tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil",
-                "Data alat '" + selected.getAlat().getIdAlat() + "' berhasil diperbarui!");
-        view.resetForm();
-    }
-
-    private void perbaruiProyektor(DataAlatRow selected, String nama, String kondisi, int jumlah, String updatedBy) {
-        String resolusi = view.getTxtResolusi().getText().trim();
-        String strLumens = view.getTxtLumens().getText().trim();
-
-        if (resolusi.isEmpty() || strLumens.isEmpty()) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Seluruh kolom spesifikasi Proyektor wajib diisi!");
-            return;
-        }
-
-        Integer lumens = parseAngkaPositif(strLumens, "Lumens");
-        if (lumens == null) {
-            return;
-        }
-
-        model.editProyektor(selected, nama, kondisi, jumlah, updatedBy, resolusi, lumens);
-        view.getTableAlat().refresh();
-        view.sesuaikanLebarKolom();
-        view.tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil",
-                "Data alat '" + selected.getAlat().getIdAlat() + "' berhasil diperbarui!");
+        view.tampilkanAlert(Alert.AlertType.INFORMATION, JUDUL_BERHASIL, pesanSukses);
         view.resetForm();
     }
 
     private void tanganiHapus() {
         DataAlatRow selected = view.getTableAlat().getSelectionModel().getSelectedItem();
         if (selected == null) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan",
+            view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN,
                     "Pilih terlebih dahulu baris data alat di tabel yang ingin dihapus!");
             return;
         }
@@ -275,14 +229,14 @@ public class DataAlatController {
         if (dikonfirmasi) {
             model.hapusAlat(selected);
             view.resetForm();
-            view.tampilkanAlert(Alert.AlertType.INFORMATION, "Berhasil", "Data alat berhasil dihapus!");
+            view.tampilkanAlert(Alert.AlertType.INFORMATION, JUDUL_BERHASIL, "Data alat berhasil dihapus!");
         }
     }
 
     private void tanganiTogglePinjam() {
         DataAlatRow selected = view.getTableAlat().getSelectionModel().getSelectedItem();
         if (selected == null) {
-            view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", "Pilih baris alat di tabel terlebih dahulu!");
+            view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN, "Pilih baris alat di tabel terlebih dahulu!");
             return;
         }
 
@@ -301,12 +255,12 @@ public class DataAlatController {
         try {
             int nilai = Integer.parseInt(input);
             if (nilai <= 0) {
-                view.tampilkanAlert(Alert.AlertType.WARNING, "Peringatan", namaField + " harus lebih dari 0!");
+                view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN, namaField + " harus lebih dari 0!");
                 return null;
             }
             return nilai;
         } catch (NumberFormatException ex) {
-            view.tampilkanAlert(Alert.AlertType.ERROR, "Kesalahan Format",
+            view.tampilkanAlert(Alert.AlertType.ERROR, JUDUL_ERROR_FORMAT,
                     "Format " + namaField + " harus berupa angka bulat positif!");
             return null;
         }

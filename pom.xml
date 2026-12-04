@@ -56,7 +56,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.pbo.sistemmanajemenlab.App</mainClass>
+                    <mainClass>com.pbo.sistemmanajemenlab.Launcher</mainClass>
                 </configuration>
             </plugin>
         </plugins>

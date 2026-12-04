@@ -14,14 +14,78 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+/**
+ * Kelas utama Sistem Manajemen Laboratorium Komputer.
+ * Menyediakan mode terminal interaktif (Scanner) dan titik masuk GUI JavaFX berbasis MVC.
+ */
 public class Main {
 
+    private static final int MENU_LIHAT = 1;
+    private static final int MENU_TAMBAH = 2;
+    private static final int MENU_CARI = 3;
+    private static final int MENU_PINJAM = 4;
+    private static final int MENU_KEMBALIKAN = 5;
+    private static final int MENU_KELUAR = 0;
+
+    private static final int KATEGORI_KOMPUTER = 1;
+    private static final int KATEGORI_PROYEKTOR = 2;
+    private static final int INPUT_TIDAK_VALID = -1;
+
+    /**
+     * Titik masuk program mode terminal berbasis Scanner dan Control Flow.
+     *
+     * @param args argumen baris perintah
+     */
     public static void main(String[] args) {
-
-        // Menggunakan ArrayList untuk menampung koleksi objek Alat laboratorium komputer
         ArrayList<Alat> daftarAlat = new ArrayList<>();
+        isiDataAwalTerminal(daftarAlat);
 
-        // Instansiasi Object dari Subclass (Komputer & Proyektor) dan disimpan pada referensi Superclass (Alat)
+        Scanner scanner = new Scanner(System.in);
+        boolean running = true;
+
+        System.out.println("=====================================================");
+        System.out.println("      SISTEM MANAJEMEN LABORATORIUM KOMPUTER         ");
+        System.out.println("=====================================================");
+
+        while (running) {
+            tampilkanMenuUtama();
+            int pilihan = bacaAngka(scanner);
+            if (pilihan == INPUT_TIDAK_VALID) {
+                System.out.println(">> Peringatan: Masukkan angka menu yang valid!");
+                continue;
+            }
+
+            switch (pilihan) {
+                case MENU_LIHAT:
+                    tampilkanSemuaAlat(daftarAlat);
+                    break;
+                case MENU_TAMBAH:
+                    tambahAlatBaru(scanner, daftarAlat);
+                    break;
+                case MENU_CARI:
+                    cariAlatTerminal(scanner, daftarAlat);
+                    break;
+                case MENU_PINJAM:
+                    pinjamAlatTerminal(scanner, daftarAlat);
+                    break;
+                case MENU_KEMBALIKAN:
+                    kembalikanAlatTerminal(scanner, daftarAlat);
+                    break;
+                case MENU_KELUAR:
+                    System.out.println("\nTerima kasih telah menggunakan Sistem Manajemen Laboratorium Komputer!");
+                    System.out.println("Program selesai.");
+                    running = false;
+                    break;
+                default:
+                    System.out.println(">> Menu tidak valid! Masukkan angka antara 0 sampai 5.");
+                    break;
+            }
+        }
+
+        scanner.close();
+    }
+
+    private static void isiDataAwalTerminal(ArrayList<Alat> daftarAlat) {
         daftarAlat.add(new Komputer("PC-001", "PC Workstation Lab 1", "Baik", "Intel Core i7-12700", 32, "1 TB NVMe SSD"));
         daftarAlat.add(new Komputer("PC-002", "PC Client Lab 1", "Baik", "Intel Core i5-11400", 16, "512 GB SSD"));
         daftarAlat.add(new Komputer("PC-003", "PC Client Lab 2", "Rusak Ringan", "Intel Core i3-10100", 8, "256 GB SSD"));
@@ -32,203 +96,155 @@ public class Main {
         daftarAlat.add(new Proyektor("PRJ-003", "Proyektor InFocus IN112x", "Rusak Ringan", "800x600 (SVGA)", 3800));
         daftarAlat.add(new Proyektor("PRJ-004", "Proyektor Acer X1123HP", "Baik", "800x600 (SVGA)", 4000));
         daftarAlat.add(new Proyektor("PRJ-005", "Proyektor ViewSonic PA503W", "Baik", "1280x800 (WXGA)", 3800));
-
-        // SCANNER & CONTROL
-        Scanner scanner = new Scanner(System.in);
-        boolean running = true; // Variabel kontrol perulangan WHILE
-
-        System.out.println("=====================================================");
-        System.out.println("      SISTEM MANAJEMEN LABORATORIUM KOMPUTER         ");
-        System.out.println("=====================================================");
-
-        // CONTROL FLOW: WHILE LOOP
-        while (running) {
-            System.out.println("\n-------------------- MENU UTAMA --------------------");
-            System.out.println("1. Tampilkan Semua Alat Lab Komputer");
-            System.out.println("2. Tambah Alat Baru");
-            System.out.println("3. Cari Alat Berdasarkan ID");
-            System.out.println("4. Pinjam Alat");
-            System.out.println("5. Kembalikan Alat");
-            System.out.println("0. Keluar Program");
-            System.out.println("----------------------------------------------------");
-            System.out.print("Pilih opsi menu [0-5]: ");
-
-            int pilihan = -1;
-
-            // CONTROL FLOW: IF / ELSE untuk validasi input angka
-            if (scanner.hasNextInt()) {
-                pilihan = scanner.nextInt();
-                scanner.nextLine(); // membersihkan newline buffer
-            } else {
-                System.out.println(">> Peringatan: Masukkan angka menu yang valid!");
-                scanner.nextLine(); // membersihkan input salah
-                continue;
-            }
-
-            // CONTROL FLOW: SWITCH-CASE
-            switch (pilihan) {
-                case 1:
-                    // --- 1. TAMPILKAN SEMUA ALAT ---
-                    System.out.println("\n=== DAFTAR SELURUH ALAT LABORATORIUM KOMPUTER ===");
-                    if (daftarAlat.isEmpty()) {
-                        System.out.println("Belum ada alat yang tersimpan di lab.");
-                    } else {
-                        // CONTROL FLOW: FOR LOOP
-                        for (int i = 0; i < daftarAlat.size(); i++) {
-                            System.out.println("\n[Data Alat ke-" + (i + 1) + "]");
-                            // Memanggil method yang telah di-override di Subclass
-                            daftarAlat.get(i).tampilkanInfo();
-                        }
-                    }
-                    break;
-
-                case 2:
-                    // --- 2. TAMBAH ALAT BARU ---
-                    System.out.println("\n=== TAMBAH ALAT BARU KE LAB KOMPUTER ===");
-                    System.out.println("Pilih Kategori Alat:");
-                    System.out.println("1. Komputer / PC Lab");
-                    System.out.println("2. Proyektor Lab");
-                    System.out.print("Pilihan [1/2]: ");
-
-                    int kategori = -1;
-                    if (scanner.hasNextInt()) {
-                        kategori = scanner.nextInt();
-                        scanner.nextLine();
-                    } else {
-                        System.out.println(">> Input pilihan kategori tidak valid!");
-                        scanner.nextLine();
-                        break;
-                    }
-
-                    // Input atribut umum (Superclass Alat)
-                    System.out.print("Masukkan ID Alat   : ");
-                    String id = scanner.nextLine();
-                    System.out.print("Masukkan Nama Alat : ");
-                    String nama = scanner.nextLine();
-                    System.out.print("Masukkan Kondisi (Baik / Rusak Ringan / Rusak Berat): ");
-                    String kondisi = scanner.nextLine();
-
-                    // CONTROL FLOW: IF - ELSE IF - ELSE
-                    if (kategori == 1) {
-                        // Input spesifik komputer
-                        System.out.print("Masukkan Processor (misal: Intel Core i5): ");
-                        String processor = scanner.nextLine();
-                        System.out.print("Masukkan Kapasitas RAM (GB): ");
-                        int ram = scanner.nextInt();
-                        scanner.nextLine();
-                        System.out.print("Masukkan Penyimpanan/Storage (misal: 512 GB SSD): ");
-                        String storage = scanner.nextLine();
-
-                        // Instansiasi Object Komputer (Subclass)
-                        Komputer komputerBaru = new Komputer(id, nama, kondisi, processor, ram, storage);
-                        daftarAlat.add(komputerBaru);
-                        System.out.println(">> Sukses: Data Komputer berhasil ditambahkan ke inventaris lab!");
-
-                    } else if (kategori == 2) {
-                        // Input spesifik proyektor
-                        System.out.print("Masukkan Resolusi (misal: 1920x1080): ");
-                        String resolusi = scanner.nextLine();
-                        System.out.print("Masukkan Tingkat Kecerahan (Lumens): ");
-                        int lumens = scanner.nextInt();
-                        scanner.nextLine();
-
-                        // Instansiasi Object Proyektor (Subclass)
-                        Proyektor proyektorBaru = new Proyektor(id, nama, kondisi, resolusi, lumens);
-                        daftarAlat.add(proyektorBaru);
-                        System.out.println(">> Sukses: Data Proyektor berhasil ditambahkan ke inventaris lab!");
-
-                    } else {
-                        System.out.println(">> Kategori tidak dikenali! Penambahan dibatalkan.");
-                    }
-                    break;
-
-                case 3:
-                    // --- 3. CARI ALAT BERDASARKAN ID ---
-                    System.out.println("\n=== PENCARIAN ALAT LAB KOMPUTER ===");
-                    System.out.print("Masukkan ID Alat yang ingin dicari: ");
-                    String cariId = scanner.nextLine();
-
-                    boolean ditemukan = false;
-                    for (int i = 0; i < daftarAlat.size(); i++) {
-                        if (daftarAlat.get(i).getIdAlat().equalsIgnoreCase(cariId)) {
-                            System.out.println("\n>> Alat Ditemukan:");
-                            daftarAlat.get(i).tampilkanInfo();
-                            ditemukan = true;
-                            break;
-                        }
-                    }
-
-                    if (!ditemukan) {
-                        System.out.println(">> Alat dengan ID '" + cariId + "' tidak ditemukan di lab.");
-                    }
-                    break;
-
-                case 4:
-                    // --- 4. PINJAM ALAT ---
-                    System.out.println("\n=== PEMINJAMAN ALAT LAB KOMPUTER ===");
-                    System.out.print("Masukkan ID Alat yang ingin dipinjam: ");
-                    String pinjamId = scanner.nextLine();
-
-                    boolean statusPinjam = false;
-                    for (int i = 0; i < daftarAlat.size(); i++) {
-                        if (daftarAlat.get(i).getIdAlat().equalsIgnoreCase(pinjamId)) {
-                            statusPinjam = true;
-                            if (daftarAlat.get(i).isTersedia()) {
-                                daftarAlat.get(i).setTersedia(false);
-                                System.out.println(">> Sukses: Alat '" + daftarAlat.get(i).getNamaAlat() + "' berhasil dipinjam!");
-                            } else {
-                                System.out.println(">> Gagal: Alat ini sedang dipinjam oleh pengguna lain!");
-                            }
-                            break;
-                        }
-                    }
-
-                    if (!statusPinjam) {
-                        System.out.println(">> Alat dengan ID '" + pinjamId + "' tidak ditemukan di lab.");
-                    }
-                    break;
-
-                case 5:
-                    // --- 5. KEMBALIKAN ALAT ---
-                    System.out.println("\n=== PENGEMBALIAN ALAT LAB KOMPUTER ===");
-                    System.out.print("Masukkan ID Alat yang ingin dikembalikan: ");
-                    String kembaliId = scanner.nextLine();
-
-                    boolean statusKembali = false;
-                    for (int i = 0; i < daftarAlat.size(); i++) {
-                        if (daftarAlat.get(i).getIdAlat().equalsIgnoreCase(kembaliId)) {
-                            statusKembali = true;
-                            if (!daftarAlat.get(i).isTersedia()) {
-                                daftarAlat.get(i).setTersedia(true);
-                                System.out.println(">> Sukses: Alat '" + daftarAlat.get(i).getNamaAlat() + "' telah berhasil dikembalikan ke lab!");
-                            } else {
-                                System.out.println(">> Informasi: Alat ini sudah ada di laboratorium (tidak sedang dipinjam).");
-                            }
-                            break;
-                        }
-                    }
-
-                    if (!statusKembali) {
-                        System.out.println(">> Alat dengan ID '" + kembaliId + "' tidak ditemukan di lab.");
-                    }
-                    break;
-
-                case 0:
-                    // --- KELUAR ---
-                    System.out.println("\nTerima kasih telah menggunakan Sistem Manajemen Laboratorium Komputer!");
-                    System.out.println("Program selesai.");
-                    running = false;
-                    break;
-
-                default:
-                    System.out.println(">> Menu tidak valid! Masukkan angka antara 0 sampai 5.");
-                    break;
-            }
-        }
-
-        scanner.close();
     }
 
+    private static void tampilkanMenuUtama() {
+        System.out.println("\n-------------------- MENU UTAMA --------------------");
+        System.out.println("1. Tampilkan Semua Alat Lab Komputer");
+        System.out.println("2. Tambah Alat Baru");
+        System.out.println("3. Cari Alat Berdasarkan ID");
+        System.out.println("4. Pinjam Alat");
+        System.out.println("5. Kembalikan Alat");
+        System.out.println("0. Keluar Program");
+        System.out.println("----------------------------------------------------");
+        System.out.print("Pilih opsi menu [0-5]: ");
+    }
+
+    private static int bacaAngka(Scanner scanner) {
+        if (scanner.hasNextInt()) {
+            int nilai = scanner.nextInt();
+            scanner.nextLine();
+            return nilai;
+        }
+        scanner.nextLine();
+        return INPUT_TIDAK_VALID;
+    }
+
+    private static void tampilkanSemuaAlat(ArrayList<Alat> daftarAlat) {
+        System.out.println("\n=== DAFTAR SELURUH ALAT LABORATORIUM KOMPUTER ===");
+        if (daftarAlat.isEmpty()) {
+            System.out.println("Belum ada alat yang tersimpan di lab.");
+            return;
+        }
+        for (int i = 0; i < daftarAlat.size(); i++) {
+            System.out.println("\n[Data Alat ke-" + (i + 1) + "]");
+            daftarAlat.get(i).tampilkanInfo();
+        }
+    }
+
+    private static void tambahAlatBaru(Scanner scanner, ArrayList<Alat> daftarAlat) {
+        System.out.println("\n=== TAMBAH ALAT BARU KE LAB KOMPUTER ===");
+        System.out.println("Pilih Kategori Alat:");
+        System.out.println("1. Komputer / PC Lab");
+        System.out.println("2. Proyektor Lab");
+        System.out.print("Pilihan [1/2]: ");
+
+        int kategori = bacaAngka(scanner);
+        if (kategori != KATEGORI_KOMPUTER && kategori != KATEGORI_PROYEKTOR) {
+            System.out.println(">> Input pilihan kategori tidak valid!");
+            return;
+        }
+
+        System.out.print("Masukkan ID Alat   : ");
+        String id = scanner.nextLine();
+        System.out.print("Masukkan Nama Alat : ");
+        String nama = scanner.nextLine();
+        System.out.print("Masukkan Kondisi (Baik / Rusak Ringan / Rusak Berat): ");
+        String kondisi = scanner.nextLine();
+
+        if (kategori == KATEGORI_KOMPUTER) {
+            System.out.print("Masukkan Processor (misal: Intel Core i5): ");
+            String processor = scanner.nextLine();
+            System.out.print("Masukkan Kapasitas RAM (GB): ");
+            int ram = bacaAngka(scanner);
+            if (ram <= 0) {
+                System.out.println(">> Kapasitas RAM harus berupa angka positif!");
+                return;
+            }
+            System.out.print("Masukkan Penyimpanan/Storage (misal: 512 GB SSD): ");
+            String storage = scanner.nextLine();
+
+            daftarAlat.add(new Komputer(id, nama, kondisi, processor, ram, storage));
+            System.out.println(">> Sukses: Data Komputer berhasil ditambahkan ke inventaris lab!");
+        } else {
+            System.out.print("Masukkan Resolusi (misal: 1920x1080): ");
+            String resolusi = scanner.nextLine();
+            System.out.print("Masukkan Tingkat Kecerahan (Lumens): ");
+            int lumens = bacaAngka(scanner);
+            if (lumens <= 0) {
+                System.out.println(">> Tingkat kecerahan harus berupa angka positif!");
+                return;
+            }
+
+            daftarAlat.add(new Proyektor(id, nama, kondisi, resolusi, lumens));
+            System.out.println(">> Sukses: Data Proyektor berhasil ditambahkan ke inventaris lab!");
+        }
+    }
+
+    private static void cariAlatTerminal(Scanner scanner, ArrayList<Alat> daftarAlat) {
+        System.out.println("\n=== PENCARIAN ALAT LAB KOMPUTER ===");
+        System.out.print("Masukkan ID Alat yang ingin dicari: ");
+        String cariId = scanner.nextLine();
+
+        Alat hasil = cariAlatById(daftarAlat, cariId);
+        if (hasil != null) {
+            System.out.println("\n>> Alat Ditemukan:");
+            hasil.tampilkanInfo();
+        } else {
+            System.out.println(">> Alat dengan ID '" + cariId + "' tidak ditemukan di lab.");
+        }
+    }
+
+    private static void pinjamAlatTerminal(Scanner scanner, ArrayList<Alat> daftarAlat) {
+        System.out.println("\n=== PEMINJAMAN ALAT LAB KOMPUTER ===");
+        System.out.print("Masukkan ID Alat yang ingin dipinjam: ");
+        String pinjamId = scanner.nextLine();
+
+        Alat alat = cariAlatById(daftarAlat, pinjamId);
+        if (alat == null) {
+            System.out.println(">> Alat dengan ID '" + pinjamId + "' tidak ditemukan di lab.");
+            return;
+        }
+        if (alat.isTersedia()) {
+            alat.setTersedia(false);
+            System.out.println(">> Sukses: Alat '" + alat.getNamaAlat() + "' berhasil dipinjam!");
+        } else {
+            System.out.println(">> Gagal: Alat ini sedang dipinjam oleh pengguna lain!");
+        }
+    }
+
+    private static void kembalikanAlatTerminal(Scanner scanner, ArrayList<Alat> daftarAlat) {
+        System.out.println("\n=== PENGEMBALIAN ALAT LAB KOMPUTER ===");
+        System.out.print("Masukkan ID Alat yang ingin dikembalikan: ");
+        String kembaliId = scanner.nextLine();
+
+        Alat alat = cariAlatById(daftarAlat, kembaliId);
+        if (alat == null) {
+            System.out.println(">> Alat dengan ID '" + kembaliId + "' tidak ditemukan di lab.");
+            return;
+        }
+        if (!alat.isTersedia()) {
+            alat.setTersedia(true);
+            System.out.println(">> Sukses: Alat '" + alat.getNamaAlat() + "' telah berhasil dikembalikan ke lab!");
+        } else {
+            System.out.println(">> Informasi: Alat ini sudah ada di laboratorium (tidak sedang dipinjam).");
+        }
+    }
+
+    private static Alat cariAlatById(ArrayList<Alat> daftarAlat, String id) {
+        for (Alat alat : daftarAlat) {
+            if (alat.getIdAlat().equalsIgnoreCase(id)) {
+                return alat;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Meluncurkan antarmuka GUI JavaFX untuk Sistem Manajemen Laboratorium Komputer.
+     *
+     * @param args argumen baris perintah
+     */
     public static void launchDataAlat(String[] args) {
         Application.launch(DataAlatGui.class, args);
     }
@@ -243,6 +259,11 @@ public class Main {
         private static final double TINGGI_WINDOW = 700.0;
         private static final double MIN_LEBAR_WINDOW = 900.0;
 
+        /**
+         * Membangun dan menampilkan jendela utama aplikasi GUI JavaFX.
+         *
+         * @param primaryStage jendela utama JavaFX
+         */
         @Override
         public void start(Stage primaryStage) {
             InventarisModel model = new InventarisModel();
