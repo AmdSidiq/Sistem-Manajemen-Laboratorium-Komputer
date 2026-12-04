@@ -1,11 +1,17 @@
 package com.pbo.sistemmanajemenlab;
 
 import com.pbo.sistemmanajemenlab.controller.DataAlatController;
+import com.pbo.sistemmanajemenlab.controller.LaporanKerusakanController;
+import com.pbo.sistemmanajemenlab.controller.RuanganController;
 import com.pbo.sistemmanajemenlab.model.Alat;
 import com.pbo.sistemmanajemenlab.model.InventarisModel;
 import com.pbo.sistemmanajemenlab.model.Komputer;
+import com.pbo.sistemmanajemenlab.model.LaporanKerusakanModel;
 import com.pbo.sistemmanajemenlab.model.Proyektor;
+import com.pbo.sistemmanajemenlab.model.RuanganModel;
 import com.pbo.sistemmanajemenlab.view.DataAlatView;
+import com.pbo.sistemmanajemenlab.view.LaporanKerusakanView;
+import com.pbo.sistemmanajemenlab.view.RuanganView;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -266,13 +272,36 @@ public class Main {
          */
         @Override
         public void start(Stage primaryStage) {
-            InventarisModel model = new InventarisModel();
-            model.isiDataAwal();
+            InventarisModel alatModel = new InventarisModel();
+            alatModel.isiDataAwal();
+            DataAlatView alatView = new DataAlatView();
 
-            DataAlatView view = new DataAlatView();
-            new DataAlatController(model, view);
+            LaporanKerusakanModel laporanModel = new LaporanKerusakanModel();
+            laporanModel.isiDataAwal();
+            LaporanKerusakanView laporanView = new LaporanKerusakanView();
 
-            Scene scene = new Scene(view.getRoot(), LEBAR_WINDOW, TINGGI_WINDOW);
+            RuanganModel ruanganModel = new RuanganModel();
+            ruanganModel.isiDataAwal();
+            RuanganView ruanganView = new RuanganView();
+
+            Scene scene = new Scene(alatView.getRoot(), LEBAR_WINDOW, TINGGI_WINDOW);
+
+            new DataAlatController(
+                    alatModel, alatView,
+                    () -> scene.setRoot(laporanView.getRoot()),
+                    () -> scene.setRoot(ruanganView.getRoot())
+            );
+            new LaporanKerusakanController(
+                    laporanModel, laporanView,
+                    () -> scene.setRoot(alatView.getRoot()),
+                    () -> scene.setRoot(ruanganView.getRoot())
+            );
+            new RuanganController(
+                    ruanganModel, ruanganView,
+                    () -> scene.setRoot(alatView.getRoot()),
+                    () -> scene.setRoot(laporanView.getRoot())
+            );
+
             primaryStage.setTitle("Sistem Manajemen Laboratorium Komputer");
             primaryStage.setMinWidth(MIN_LEBAR_WINDOW);
             primaryStage.setScene(scene);

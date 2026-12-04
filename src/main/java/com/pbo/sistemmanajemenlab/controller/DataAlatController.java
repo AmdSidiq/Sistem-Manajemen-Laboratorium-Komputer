@@ -23,6 +23,8 @@ public class DataAlatController {
     private final InventarisModel model;
     private final DataAlatView view;
     private final FilteredList<DataAlatRow> filteredData;
+    private final Runnable onKeLaporanKerusakan;
+    private final Runnable onKeRuanganLab;
 
     /**
      * Membuat instance {@link DataAlatController}, memuat data ke tabel, dan memasang seluruh event handler.
@@ -31,8 +33,34 @@ public class DataAlatController {
      * @param view  instance {@link DataAlatView} yang menampilkan antarmuka pengguna
      */
     public DataAlatController(InventarisModel model, DataAlatView view) {
+        this(model, view, null, null);
+    }
+
+    /**
+     * Membuat instance {@link DataAlatController} dengan dukungan navigasi ke halaman Laporan Kerusakan.
+     *
+     * @param model                instance {@link InventarisModel} yang mengelola data inventaris
+     * @param view                 instance {@link DataAlatView} yang menampilkan antarmuka pengguna
+     * @param onKeLaporanKerusakan aksi navigasi ke halaman Laporan Kerusakan (boleh null)
+     */
+    public DataAlatController(InventarisModel model, DataAlatView view, Runnable onKeLaporanKerusakan) {
+        this(model, view, onKeLaporanKerusakan, null);
+    }
+
+    /**
+     * Membuat instance {@link DataAlatController} dengan dukungan navigasi antar halaman.
+     *
+     * @param model                instance {@link InventarisModel} yang mengelola data inventaris
+     * @param view                 instance {@link DataAlatView} yang menampilkan antarmuka pengguna
+     * @param onKeLaporanKerusakan aksi navigasi ke halaman Laporan Kerusakan (boleh null)
+     * @param onKeRuanganLab       aksi navigasi ke halaman Ruangan Lab (boleh null)
+     */
+    public DataAlatController(InventarisModel model, DataAlatView view,
+                              Runnable onKeLaporanKerusakan, Runnable onKeRuanganLab) {
         this.model = model;
         this.view = view;
+        this.onKeLaporanKerusakan = onKeLaporanKerusakan;
+        this.onKeRuanganLab = onKeRuanganLab;
         this.filteredData = new FilteredList<>(model.getDaftarAlat(), p -> true);
 
         inisialisasiTabel();
@@ -45,6 +73,16 @@ public class DataAlatController {
     }
 
     private void pasangEventHandlers() {
+        view.getBtnKeLaporanKerusakan().setOnAction(e -> {
+            if (onKeLaporanKerusakan != null) {
+                onKeLaporanKerusakan.run();
+            }
+        });
+        view.getBtnKeRuanganLab().setOnAction(e -> {
+            if (onKeRuanganLab != null) {
+                onKeRuanganLab.run();
+            }
+        });
         view.getCmbKategori().setOnAction(e -> tanganiPerubahanKategori());
         view.getTableAlat().getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel != null) {

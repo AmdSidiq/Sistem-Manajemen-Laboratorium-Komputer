@@ -31,6 +31,8 @@ public class DataAlatView {
     private static final String STYLE_PANEL = "-fx-border-color: #CCCCCC; -fx-border-radius: 5; -fx-background-color: #F9F9F9; -fx-background-radius: 5;";
 
     private final VBox root;
+    private final Button btnKeLaporanKerusakan = new Button("Laporan Kerusakan →");
+    private final Button btnKeRuanganLab = new Button("Ruangan Lab →");
     private final TextField txtCari = new TextField();
     private final Button btnCari = new Button("Cari");
     private final Button btnResetCari = new Button("Tampilkan Semua");
@@ -65,7 +67,7 @@ public class DataAlatView {
      * Membangun seluruh komponen tampilan GUI JavaFX untuk Manajemen Data Alat.
      */
     public DataAlatView() {
-        VBox headerBox = buatHeader();
+        HBox headerBox = buatHeader();
         HBox searchBox = buatPanelPencarian();
         VBox formBox = buatFormInput();
         konfigurasiTabel();
@@ -75,16 +77,29 @@ public class DataAlatView {
         VBox.setVgrow(tableAlat, Priority.ALWAYS);
     }
 
-    private VBox buatHeader() {
+    private HBox buatHeader() {
+        Region spacerKiri = new Region();
+        spacerKiri.setMinWidth(150);
+
         Label lblJudul = new Label("Sistem Manajemen Laboratorium Komputer");
         lblJudul.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         Label lblSubjudul = new Label("Kelola Inventaris, Spesifikasi, dan Status Peminjaman Perangkat Lab Komputer");
         lblSubjudul.setStyle("-fx-font-size: 12px; -fx-text-fill: #666666;");
 
-        VBox headerBox = new VBox(4, lblJudul, lblSubjudul);
-        headerBox.setAlignment(Pos.CENTER);
-        headerBox.setPadding(new Insets(10, 0, 5, 0));
-        return headerBox;
+        VBox titleBox = new VBox(4, lblJudul, lblSubjudul);
+        titleBox.setAlignment(Pos.CENTER);
+        HBox.setHgrow(titleBox, Priority.ALWAYS);
+
+        btnKeLaporanKerusakan.setStyle("-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;");
+        btnKeRuanganLab.setStyle("-fx-background-color: #00897B; -fx-text-fill: white; -fx-font-weight: bold;");
+
+        HBox navBox = new HBox(8, btnKeLaporanKerusakan, btnKeRuanganLab);
+        navBox.setAlignment(Pos.CENTER_RIGHT);
+
+        HBox topBar = new HBox(10, spacerKiri, titleBox, navBox);
+        topBar.setAlignment(Pos.CENTER);
+        topBar.setPadding(new Insets(5, 0, 5, 0));
+        return topBar;
     }
 
     private HBox buatPanelPencarian() {
@@ -325,6 +340,14 @@ public class DataAlatView {
 
     public VBox getRoot() {
         return root;
+    }
+
+    public Button getBtnKeLaporanKerusakan() {
+        return btnKeLaporanKerusakan;
+    }
+
+    public Button getBtnKeRuanganLab() {
+        return btnKeRuanganLab;
     }
 
     public TextField getTxtCari() {
