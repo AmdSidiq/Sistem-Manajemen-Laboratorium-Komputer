@@ -82,23 +82,23 @@ public class DashboardController {
             aksesPenggunaan = true;
             aksesRuangan = true;
             aksesUser = true;
-            view.getLblRoleInfo().setText("Hak Akses Admin: Akses penuh ke Data Alat, Laporan Kerusakan, Penggunaan Lab, Ruangan Lab, dan Manajemen User.");
+            view.getLblRoleInfo().setText("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium.");
         } else if ("petugas".equals(roleLower)) {
             aksesDataAlat = true;
             aksesKerusakan = true;
             aksesPenggunaan = true;
-            view.getLblRoleInfo().setText("Hak Akses Petugas: Mengelola Data Alat, Laporan Kerusakan, dan Penggunaan Laboratorium.");
+            view.getLblRoleInfo().setText("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium.");
         } else if ("kepala lab".equals(roleLower) || "kepalalab".equals(roleLower) || "kepala laboratorium".equals(roleLower)) {
             aksesDataAlat = true;
             aksesKerusakan = true;
             aksesPenggunaan = true;
             aksesRuangan = true;
-            view.getLblRoleInfo().setText("Hak Akses Kepala Laboratorium: Mengakses Data Alat, Laporan Kerusakan, Penggunaan Lab, dan Ruangan Lab.");
+            view.getLblRoleInfo().setText("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium.");
         } else if ("mahasiswa".equals(roleLower)) {
             aksesKerusakan = true;
             aksesPenggunaan = true;
             aksesRuangan = true;
-            view.getLblRoleInfo().setText("Hak Akses Mahasiswa: Akses terbatas untuk Laporan Kerusakan, Penggunaan Lab, dan Informasi Ruangan Lab.");
+            view.getLblRoleInfo().setText("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium.");
         } else {
             view.getLblRoleInfo().setText("Peran pengguna tidak dikenali. Hubungi Admin.");
         }

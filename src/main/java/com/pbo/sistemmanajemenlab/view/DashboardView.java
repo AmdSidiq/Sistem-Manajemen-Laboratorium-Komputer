@@ -176,11 +176,7 @@ public class DashboardView {
         lblRoleInfo.setStyle("-fx-font-size: 13px; -fx-text-fill: #555555;");
         lblRoleInfo.setWrapText(true);
 
-        Label lblPetunjuk = new Label("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium sesuai hak akses Anda.");
-        lblPetunjuk.setStyle("-fx-font-size: 12px; -fx-text-fill: #777777;");
-        lblPetunjuk.setWrapText(true);
-
-        VBox card = new VBox(14, lblBadge, lblJudul, lblWelcome, lblRoleInfo, lblPetunjuk);
+        VBox card = new VBox(14, lblBadge, lblJudul, lblWelcome, lblRoleInfo);
         card.setAlignment(Pos.CENTER_LEFT);
         card.setPadding(new Insets(36));
         card.setMaxWidth(640);

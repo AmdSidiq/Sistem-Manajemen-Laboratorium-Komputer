@@ -2,17 +2,31 @@ package com.pbo.sistemmanajemenlab.model;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-/** Mengelola CRUD jadwal penggunaan dan mencegah jadwal ruangan yang saling bertumpuk. */
+/**
+ * Lapisan Model pada arsitektur MVC untuk fitur Pengelolaan Penggunaan &amp; Jadwal Laboratorium.
+ * Mengelola daftar jadwal penggunaan beserta validasi bentrok jadwal secara otomatis.
+ */
 public class JadwalPenggunaanModel {
+
     private static final String PREFIX_ID = "JDL-";
     private final ObservableList<JadwalPenggunaan> daftarJadwal = FXCollections.observableArrayList();
 
-    public ObservableList<JadwalPenggunaan> getDaftarJadwal() { return daftarJadwal; }
+    /**
+     * Mengembalikan seluruh daftar jadwal penggunaan laboratorium.
+     *
+     * @return daftar {@link JadwalPenggunaan} dalam bentuk {@link ObservableList}
+     */
+    public ObservableList<JadwalPenggunaan> getDaftarJadwal() {
+        return daftarJadwal;
+    }
 
-    /** Mengisi contoh jadwal awal untuk tampilan pertama aplikasi. */
+    /**
+     * Mengisi contoh jadwal awal untuk tampilan pertama aplikasi.
+     */
     public void isiDataAwal() {
         daftarJadwal.clear();
         LocalDate hariIni = LocalDate.now();
@@ -24,6 +38,11 @@ public class JadwalPenggunaanModel {
                 "Lab Komputer 1", "Iqbal Ramadian", "Kegiatan Asistensi Laboratorium"));
     }
 
+    /**
+     * Menghasilkan ID jadwal baru secara berurutan dengan prefix {@code JDL-}.
+     *
+     * @return ID jadwal baru (misalnya "JDL-004")
+     */
     public String generateIdJadwal() {
         int max = 0;
         for (JadwalPenggunaan jadwal : daftarJadwal) {
@@ -31,11 +50,25 @@ public class JadwalPenggunaanModel {
                 if (jadwal.getIdJadwal().startsWith(PREFIX_ID)) {
                     max = Math.max(max, Integer.parseInt(jadwal.getIdJadwal().substring(PREFIX_ID.length())));
                 }
-            } catch (NumberFormatException ignored) { }
+            } catch (NumberFormatException ignored) {
+                // Abaikan ID lama yang tidak mengikuti pola angka
+            }
         }
         return String.format("%s%03d", PREFIX_ID, max + 1);
     }
 
+    /**
+     * Menambahkan jadwal penggunaan baru setelah memastikan tidak terjadi bentrok jadwal.
+     *
+     * @param tanggal      tanggal penggunaan
+     * @param waktuMulai   waktu mulai penggunaan
+     * @param durasiMenit  durasi dalam menit (harus lebih dari 0)
+     * @param ruangan      nama ruangan yang digunakan
+     * @param namaPeminjam nama peminjam
+     * @param keterangan   keperluan penggunaan
+     * @return objek {@link JadwalPenggunaan} yang baru ditambahkan
+     * @throws IllegalArgumentException jika ada kolom kosong, durasi &lt;= 0, melewati hari berikutnya, atau jadwal bentrok
+     */
     public JadwalPenggunaan tambahJadwal(LocalDate tanggal, LocalTime waktuMulai, int durasiMenit,
                                          String ruangan, String namaPeminjam, String keterangan) {
         validasi(null, tanggal, waktuMulai, durasiMenit, ruangan, namaPeminjam, keterangan);
@@ -45,9 +78,23 @@ public class JadwalPenggunaanModel {
         return jadwal;
     }
 
+    /**
+     * Memperbarui data jadwal penggunaan yang sudah ada beserta validasi anti-bentrok.
+     *
+     * @param target       jadwal yang akan diubah
+     * @param tanggal      tanggal baru
+     * @param waktuMulai   waktu mulai baru
+     * @param durasiMenit  durasi baru dalam menit
+     * @param ruangan      nama ruangan baru
+     * @param namaPeminjam nama peminjam baru
+     * @param keterangan   keterangan baru
+     * @throws IllegalArgumentException jika target null, input tidak valid, atau jadwal bentrok dengan jadwal lain
+     */
     public void editJadwal(JadwalPenggunaan target, LocalDate tanggal, LocalTime waktuMulai, int durasiMenit,
                            String ruangan, String namaPeminjam, String keterangan) {
-        if (target == null) throw new IllegalArgumentException("Pilih jadwal yang ingin diubah.");
+        if (target == null) {
+            throw new IllegalArgumentException("Pilih jadwal yang ingin diubah.");
+        }
         validasi(target, tanggal, waktuMulai, durasiMenit, ruangan, namaPeminjam, keterangan);
         target.setTanggal(tanggal);
         target.setWaktuMulai(waktuMulai);
@@ -57,10 +104,27 @@ public class JadwalPenggunaanModel {
         target.setKeterangan(keterangan.trim());
     }
 
-    public boolean hapusJadwal(JadwalPenggunaan target) { return target != null && daftarJadwal.remove(target); }
+    /**
+     * Menghapus jadwal penggunaan dari daftar.
+     *
+     * @param target jadwal yang akan dihapus
+     * @return true jika berhasil dihapus, false jika null atau tidak ditemukan
+     */
+    public boolean hapusJadwal(JadwalPenggunaan target) {
+        return target != null && daftarJadwal.remove(target);
+    }
 
+    /**
+     * Memeriksa apakah sebuah jadwal cocok dengan kata kunci pencarian.
+     *
+     * @param jadwal  objek {@link JadwalPenggunaan} yang diperiksa
+     * @param keyword kata kunci pencarian
+     * @return true jika cocok atau kata kunci kosong, false jika tidak cocok
+     */
     public boolean cocokDenganKataKunci(JadwalPenggunaan jadwal, String keyword) {
-        if (keyword == null || keyword.trim().isEmpty()) return true;
+        if (keyword == null || keyword.trim().isEmpty()) {
+            return true;
+        }
         String k = keyword.trim().toLowerCase();
         return jadwal.getIdJadwal().toLowerCase().contains(k)
                 || jadwal.getTanggal().toString().contains(k)
@@ -71,9 +135,12 @@ public class JadwalPenggunaanModel {
 
     private void validasi(JadwalPenggunaan dikecualikan, LocalDate tanggal, LocalTime waktuMulai, int durasiMenit,
                           String ruangan, String namaPeminjam, String keterangan) {
-        if (tanggal == null || waktuMulai == null || kosong(ruangan) || kosong(namaPeminjam) || kosong(keterangan))
+        if (tanggal == null || waktuMulai == null || kosong(ruangan) || kosong(namaPeminjam) || kosong(keterangan)) {
             throw new IllegalArgumentException("Tanggal, waktu mulai, ruangan, nama peminjam, dan keterangan wajib diisi.");
-        if (durasiMenit <= 0) throw new IllegalArgumentException("Durasi harus lebih dari 0 menit.");
+        }
+        if (durasiMenit <= 0) {
+            throw new IllegalArgumentException("Durasi harus lebih dari 0 menit.");
+        }
         LocalTime selesai = waktuMulai.plusMinutes(durasiMenit);
         if (!selesai.isAfter(waktuMulai)) {
             throw new IllegalArgumentException("Jadwal harus selesai pada hari yang sama.");
@@ -88,5 +155,7 @@ public class JadwalPenggunaanModel {
         }
     }
 
-    private boolean kosong(String nilai) { return nilai == null || nilai.trim().isEmpty(); }
+    private boolean kosong(String nilai) {
+        return nilai == null || nilai.trim().isEmpty();
+    }
 }
