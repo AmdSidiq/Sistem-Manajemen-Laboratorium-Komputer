@@ -47,6 +47,7 @@ public class LaporanKerusakanView {
     private final Button btnEdit = new Button("Edit");
     private final Button btnHapus = new Button("Hapus");
     private final Button btnReset = new Button("Reset");
+    private final VBox formBox;
 
     private final TableView<LaporanKerusakan> tableLaporan = new TableView<>();
 
@@ -56,7 +57,7 @@ public class LaporanKerusakanView {
     public LaporanKerusakanView() {
         HBox topBar = buatTopBar();
         HBox searchBox = buatPanelPencarian();
-        VBox formBox = buatFormInput();
+        formBox = buatFormInput();
         konfigurasiTabel();
 
         root = new VBox(SPACING_UTAMA, topBar, searchBox, formBox, tableLaporan);
@@ -111,7 +112,9 @@ public class LaporanKerusakanView {
         dpTanggal.setPromptText("Pilih tanggal");
         txtKeterangan.setPromptText("Tuliskan deskripsi kerusakan alat...");
         txtKeterangan.setPrefWidth(LEBAR_FIELD_KETERANGAN);
-        txtUpdatedBy.setPromptText("Nama pelapor / petugas");
+        txtUpdatedBy.setPromptText("Otomatis sesuai role");
+        txtUpdatedBy.setEditable(false);
+        txtUpdatedBy.setStyle("-fx-background-color: #EEEEEE;");
 
         GridPane grid = new GridPane();
         grid.setHgap(12);
@@ -223,6 +226,18 @@ public class LaporanKerusakanView {
         btnEdit.setManaged(!terbatas);
         btnHapus.setVisible(!terbatas);
         btnHapus.setManaged(!terbatas);
+    }
+
+    /**
+     * Mengatur mode hak akses penuh, terbatas (Tambah dan Reset saja), atau hanya-baca (Read-Only).
+     *
+     * @param readOnly         true untuk menyembunyikan form CRUD (misal Kepala Lab)
+     * @param hanyaTambahReset true untuk menyembunyikan Edit dan Hapus (misal Mahasiswa)
+     */
+    public void aturModeAkses(boolean readOnly, boolean hanyaTambahReset) {
+        formBox.setVisible(!readOnly);
+        formBox.setManaged(!readOnly);
+        aturAksesTerbatasTambahReset(hanyaTambahReset);
     }
 
     /**

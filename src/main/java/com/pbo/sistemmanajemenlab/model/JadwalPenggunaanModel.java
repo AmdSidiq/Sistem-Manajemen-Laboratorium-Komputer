@@ -17,11 +17,11 @@ public class JadwalPenggunaanModel {
         daftarJadwal.clear();
         LocalDate hariIni = LocalDate.now();
         daftarJadwal.add(new JadwalPenggunaan("JDL-001", hariIni, LocalTime.of(8, 0), 100,
-                "Lab R1", "Ahmad Briansyah", "Praktikum Pemrograman Berorientasi Objek"));
+                "Lab Komputer 1", "Ahmad Briansyah", "Praktikum Pemrograman Berorientasi Objek"));
         daftarJadwal.add(new JadwalPenggunaan("JDL-002", hariIni, LocalTime.of(10, 30), 50,
-                "Lab R2", "Maulana Farida", "Praktikum Basis Data"));
+                "Lab Komputer 2", "Maulana Farida", "Praktikum Basis Data"));
         daftarJadwal.add(new JadwalPenggunaan("JDL-003", hariIni.plusDays(1), LocalTime.of(13, 0), 100,
-                "Lab R1", "Iqbal Ramadian", "Kegiatan Asistensi Laboratorium"));
+                "Lab Komputer 1", "Iqbal Ramadian", "Kegiatan Asistensi Laboratorium"));
     }
 
     public String generateIdJadwal() {

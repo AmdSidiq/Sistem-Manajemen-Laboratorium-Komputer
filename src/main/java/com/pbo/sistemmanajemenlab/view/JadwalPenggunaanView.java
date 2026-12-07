@@ -121,6 +121,22 @@ public class JadwalPenggunaanView {
         panelForm.setVisible(!readOnly);
         panelForm.setManaged(!readOnly);
     }
+
+    /**
+     * Mengatur mode hak akses halaman Penggunaan &amp; Jadwal Lab: Read-Only, hanya Tambah, atau CRUD penuh.
+     *
+     * @param readOnly    true untuk menyembunyikan seluruh form CRUD (Kepala Lab / Mahasiswa)
+     * @param hanyaTambah true untuk hanya menampilkan tombol Tambah (Petugas)
+     */
+    public void aturModeAkses(boolean readOnly, boolean hanyaTambah) {
+        aturAksesReadOnly(readOnly);
+        btnEdit.setVisible(!hanyaTambah);
+        btnEdit.setManaged(!hanyaTambah);
+        btnHapus.setVisible(!hanyaTambah);
+        btnHapus.setManaged(!hanyaTambah);
+        btnReset.setVisible(!hanyaTambah);
+        btnReset.setManaged(!hanyaTambah);
+    }
     public void tampilkanAlert(Alert.AlertType tipe, String judul, String pesan) { Alert a = new Alert(tipe); a.setTitle(judul); a.setHeaderText(null); a.setContentText(pesan); a.showAndWait(); }
     public boolean tampilkanKonfirmasi(String judul, String pesan) { Alert a = new Alert(Alert.AlertType.CONFIRMATION, pesan, ButtonType.OK, ButtonType.CANCEL); a.setTitle(judul); return a.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK; }
     public VBox getRoot() { return root; } public Button getBtnKembaliRuangan() { return btnKembaliRuangan; } public TextField getTxtCari() { return txtCari; } public Button getBtnCari() { return btnCari; } public Button getBtnResetCari() { return btnResetCari; } public TextField getTxtId() { return txtId; } public DatePicker getDpTanggal() { return dpTanggal; } public TextField getTxtWaktuMulai() { return txtWaktuMulai; } public TextField getTxtDurasi() { return txtDurasi; } public ComboBox<Ruangan> getCmbRuangan() { return cmbRuangan; } public TextField getTxtNamaPeminjam() { return txtNamaPeminjam; } public TextField getTxtKeterangan() { return txtKeterangan; } public Button getBtnTambah() { return btnTambah; } public Button getBtnEdit() { return btnEdit; } public Button getBtnHapus() { return btnHapus; } public Button getBtnReset() { return btnReset; } public TableView<JadwalPenggunaan> getTableJadwal() { return tableJadwal; }

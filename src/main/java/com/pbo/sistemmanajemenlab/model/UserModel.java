@@ -1,11 +1,15 @@
 package com.pbo.sistemmanajemenlab.model;
 
+import com.pbo.sistemmanajemenlab.dao.UserDAO;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
+import java.sql.SQLException;
+import java.util.List;
+
 /**
  * Lapisan Model pada arsitektur MVC untuk fitur Manajemen Pengguna (User Management).
- * Mengelola daftar akun pengguna, validasi duplikasi username, dan operasi CRUD tanpa ketergantungan pada UI.
+ * Mengelola daftar akun pengguna, validasi duplikasi username, dan sinkronisasi dengan {@link UserDAO}.
  */
 public class UserModel {
 
@@ -18,19 +22,32 @@ public class UserModel {
     private static final String FORMAT_ID = "%s%03d";
 
     private final ObservableList<User> daftarUser;
+    private final UserDAO userDAO;
 
     /**
      * Membuat instance {@link UserModel} dengan daftar pengguna kosong.
      */
     public UserModel() {
         this.daftarUser = FXCollections.observableArrayList();
+        this.userDAO = new UserDAO();
     }
 
     /**
-     * Mengisi data awal contoh akun pengguna untuk masing-masing role.
+     * Memuat data pengguna dari database MySQL jika tersedia,
+     * atau mengisi data awal bawaan jika koneksi database belum aktif.
      */
     public void isiDataAwal() {
         daftarUser.clear();
+        try {
+            List<User> dariDb = userDAO.getAll();
+            if (!dariDb.isEmpty()) {
+                daftarUser.addAll(dariDb);
+                return;
+            }
+        } catch (SQLException ignored) {
+            // Fallback ke data default di memori jika MySQL belum dijalankan
+        }
+
         daftarUser.add(new User("USR-001", "admin", "admin123", ROLE_ADMIN));
         daftarUser.add(new User("USR-002", "petugas", "petugas123", ROLE_PETUGAS));
         daftarUser.add(new User("USR-003", "kepala", "kepala123", ROLE_KEPALA_LAB));
@@ -70,7 +87,7 @@ public class UserModel {
     }
 
     /**
-     * Menambahkan akun pengguna baru ke dalam daftar.
+     * Menambahkan akun pengguna baru ke dalam daftar dan menyimpannya ke database jika tersedia.
      *
      * @param username nama pengguna baru (tidak boleh kosong atau duplikat)
      * @param password kata sandi pengguna baru (tidak boleh kosong)
@@ -84,11 +101,16 @@ public class UserModel {
         String id = generateIdUser();
         User baru = new User(id, username.trim(), password.trim(), role.trim());
         daftarUser.add(baru);
+        try {
+            userDAO.insert(baru);
+        } catch (SQLException ignored) {
+            // Tetap tersimpan di memori jika database belum aktif
+        }
         return baru;
     }
 
     /**
-     * Memperbarui data akun pengguna yang sudah ada.
+     * Memperbarui data akun pengguna yang sudah ada beserta sinkronisasi ke database.
      *
      * @param target   objek {@link User} yang akan diubah
      * @param username username baru
@@ -105,10 +127,15 @@ public class UserModel {
         target.setUsername(username.trim());
         target.setPassword(password.trim());
         target.setRole(role.trim());
+        try {
+            userDAO.update(target);
+        } catch (SQLException ignored) {
+            // Tetap diperbarui di memori jika database belum aktif
+        }
     }
 
     /**
-     * Menghapus akun pengguna dari daftar.
+     * Menghapus akun pengguna dari daftar dan database jika tersedia.
      *
      * @param target objek {@link User} yang akan dihapus
      * @return true jika berhasil dihapus, false jika null atau tidak ditemukan
@@ -117,7 +144,15 @@ public class UserModel {
         if (target == null) {
             return false;
         }
-        return daftarUser.remove(target);
+        boolean removed = daftarUser.remove(target);
+        if (removed) {
+            try {
+                userDAO.delete(target.getIdUser());
+            } catch (SQLException ignored) {
+                // Tetap terhapus di memori jika database belum aktif
+            }
+        }
+        return removed;
     }
 
     /**

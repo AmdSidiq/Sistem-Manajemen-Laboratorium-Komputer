@@ -91,7 +91,7 @@ public class RuanganModel {
         validasiInput(namaRuangan, kapasitas, keterangan, status, tanggalMulaiPerbaikan);
 
         String id = generateIdRuangan();
-        LocalDate tglPerbaikan = STATUS_DALAM_PERBAIKAN.equals(status) ? tanggalMulaiPerbaikan : tanggalMulaiPerbaikan;
+        LocalDate tglPerbaikan = STATUS_DALAM_PERBAIKAN.equals(status.trim()) ? tanggalMulaiPerbaikan : null;
         Ruangan baru = new Ruangan(id, namaRuangan.trim(), kapasitas, keterangan.trim(), status.trim(), tglPerbaikan);
         daftarRuangan.add(baru);
         return baru;
@@ -119,7 +119,7 @@ public class RuanganModel {
         target.setKapasitas(kapasitas);
         target.setKeterangan(keterangan.trim());
         target.setStatus(status.trim());
-        target.setTanggalMulaiPerbaikan(tanggalMulaiPerbaikan);
+        target.setTanggalMulaiPerbaikan(STATUS_DALAM_PERBAIKAN.equals(status.trim()) ? tanggalMulaiPerbaikan : null);
     }
 
     /**

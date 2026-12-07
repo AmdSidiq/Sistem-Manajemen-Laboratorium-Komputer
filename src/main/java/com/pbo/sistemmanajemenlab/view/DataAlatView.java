@@ -59,6 +59,7 @@ public class DataAlatView {
     private final Button btnHapus = new Button("Hapus");
     private final Button btnReset = new Button("Reset");
     private final Button btnTogglePinjam = new Button("Pinjam / Kembalikan");
+    private final VBox formBox;
 
     private final TableView<DataAlatRow> tableAlat = new TableView<>();
 
@@ -68,7 +69,7 @@ public class DataAlatView {
     public DataAlatView() {
         HBox headerBox = buatHeader();
         HBox searchBox = buatPanelPencarian();
-        VBox formBox = buatFormInput();
+        formBox = buatFormInput();
         konfigurasiTabel();
 
         root = new VBox(SPACING_UTAMA, headerBox, searchBox, formBox, tableAlat);
@@ -128,7 +129,9 @@ public class DataAlatView {
         cmbKondisi.setPrefWidth(LEBAR_COMBO);
 
         txtJumlah.setPromptText("Contoh: 1");
-        txtUpdatedBy.setPromptText("Nama petugas (misal: Admin)");
+        txtUpdatedBy.setPromptText("Otomatis sesuai role");
+        txtUpdatedBy.setEditable(false);
+        txtUpdatedBy.setStyle("-fx-background-color: #EEEEEE;");
 
         GridPane gridUmum = buatGridUmum();
         konfigurasiGridKomputer();
@@ -300,6 +303,16 @@ public class DataAlatView {
         txtResolusi.clear();
         txtLumens.clear();
         aturVisibilitasSpesifikasi(null);
+    }
+
+    /**
+     * Mengatur mode tampilan hanya-baca (Read-Only) dengan menyembunyikan form CRUD data alat.
+     *
+     * @param readOnly true untuk mode Read-Only (misal Kepala Lab), false untuk CRUD penuh
+     */
+    public void aturAksesReadOnly(boolean readOnly) {
+        formBox.setVisible(!readOnly);
+        formBox.setManaged(!readOnly);
     }
 
     /**

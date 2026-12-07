@@ -326,7 +326,7 @@ public class Main {
 
             new LoginController(loginModel, loginView, () -> {
                 dashboardController.perbaruiTampilanRole();
-                terapkanPembatasanRole(laporanView, jadwalView, ruanganView);
+                terapkanPembatasanRole(alatView, laporanView, jadwalView, ruanganView);
                 scene.setRoot(dashboardView.getRoot());
             });
 
@@ -364,15 +364,24 @@ public class Main {
             primaryStage.show();
         }
 
-        private void terapkanPembatasanRole(LaporanKerusakanView laporanView,
+        private void terapkanPembatasanRole(DataAlatView alatView,
+                                            LaporanKerusakanView laporanView,
                                             JadwalPenggunaanView jadwalView,
                                             RuanganView ruanganView) {
             String role = Session.getRole() != null ? Session.getRole().trim().toLowerCase() : "";
             boolean isMahasiswa = "mahasiswa".equals(role);
+            boolean isPetugas = "petugas".equals(role);
+            boolean isKepalaLab = "kepala lab".equals(role) || "kepalalab".equals(role)
+                    || "kepala laboratorium".equals(role);
 
-            laporanView.aturAksesTerbatasTambahReset(isMahasiswa);
-            jadwalView.aturAksesReadOnly(isMahasiswa);
+            alatView.aturAksesReadOnly(isKepalaLab || isMahasiswa);
+            laporanView.aturModeAkses(isKepalaLab, isMahasiswa);
+            jadwalView.aturModeAkses(isKepalaLab || isMahasiswa, isPetugas);
             ruanganView.aturAksesReadOnly(isMahasiswa);
+
+            String roleTampil = Session.getRole() != null ? Session.getRole() : "Admin";
+            alatView.getTxtUpdatedBy().setText(roleTampil);
+            laporanView.getTxtUpdatedBy().setText(roleTampil);
         }
     }
 }

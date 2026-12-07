@@ -5,6 +5,7 @@ import com.pbo.sistemmanajemenlab.model.DataAlatRow;
 import com.pbo.sistemmanajemenlab.model.InventarisModel;
 import com.pbo.sistemmanajemenlab.model.Komputer;
 import com.pbo.sistemmanajemenlab.model.Proyektor;
+import com.pbo.sistemmanajemenlab.session.Session;
 import com.pbo.sistemmanajemenlab.view.DataAlatView;
 
 import javafx.collections.transformation.FilteredList;
@@ -103,6 +104,7 @@ public class DataAlatController {
 
     private void inisialisasiTabel() {
         view.getTableAlat().setItems(filteredData);
+        view.getTxtUpdatedBy().setText(ambilRoleAktif());
         view.sesuaikanLebarKolom();
     }
 
@@ -126,7 +128,10 @@ public class DataAlatController {
             filteredData.setPredicate(p -> true);
         });
 
-        view.getBtnReset().setOnAction(e -> view.resetForm());
+        view.getBtnReset().setOnAction(e -> {
+            view.resetForm();
+            view.getTxtUpdatedBy().setText(ambilRoleAktif());
+        });
         view.getBtnTambah().setOnAction(e -> tanganiSimpanAtauEdit(null));
         view.getBtnEdit().setOnAction(e -> tanganiEdit());
         view.getBtnHapus().setOnAction(e -> tanganiHapus());
@@ -196,11 +201,12 @@ public class DataAlatController {
         String nama = view.getTxtNama().getText().trim();
         String kondisi = view.getCmbKondisi().getValue();
         String strJumlah = view.getTxtJumlah().getText().trim();
-        String updatedBy = view.getTxtUpdatedBy().getText().trim();
+        String updatedBy = ambilRoleAktif();
+        view.getTxtUpdatedBy().setText(updatedBy);
 
-        if (kategori == null || nama.isEmpty() || kondisi == null || strJumlah.isEmpty() || updatedBy.isEmpty()) {
+        if (kategori == null || nama.isEmpty() || kondisi == null || strJumlah.isEmpty()) {
             view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN,
-                    "Seluruh kolom umum (Kategori, Nama, Kondisi, Jumlah, Diubah Oleh) wajib diisi!");
+                    "Seluruh kolom umum (Kategori, Nama, Kondisi, Jumlah) wajib diisi!");
             return;
         }
 
@@ -281,6 +287,7 @@ public class DataAlatController {
         view.sesuaikanLebarKolom();
         view.tampilkanAlert(Alert.AlertType.INFORMATION, JUDUL_BERHASIL, pesanSukses);
         view.resetForm();
+        view.getTxtUpdatedBy().setText(ambilRoleAktif());
     }
 
     private void tanganiHapus() {
@@ -296,8 +303,14 @@ public class DataAlatController {
         if (dikonfirmasi) {
             model.hapusAlat(selected);
             view.resetForm();
+            view.getTxtUpdatedBy().setText(ambilRoleAktif());
             view.tampilkanAlert(Alert.AlertType.INFORMATION, JUDUL_BERHASIL, "Data alat berhasil dihapus!");
         }
+    }
+
+    private String ambilRoleAktif() {
+        String role = Session.getRole();
+        return (role != null && !role.trim().isEmpty()) ? role : "Admin";
     }
 
     private void tanganiTogglePinjam() {

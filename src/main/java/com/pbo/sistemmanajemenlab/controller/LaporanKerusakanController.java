@@ -2,6 +2,7 @@ package com.pbo.sistemmanajemenlab.controller;
 
 import com.pbo.sistemmanajemenlab.model.LaporanKerusakan;
 import com.pbo.sistemmanajemenlab.model.LaporanKerusakanModel;
+import com.pbo.sistemmanajemenlab.session.Session;
 import com.pbo.sistemmanajemenlab.view.LaporanKerusakanView;
 
 import javafx.collections.transformation.FilteredList;
@@ -74,6 +75,7 @@ public class LaporanKerusakanController {
     private void inisialisasiTampilan() {
         view.getTableLaporan().setItems(filteredData);
         view.getTxtIdLaporan().setText(model.generateIdLaporan());
+        view.getTxtUpdatedBy().setText(ambilRoleAktif());
         view.sesuaikanLebarKolom();
     }
 
@@ -97,7 +99,7 @@ public class LaporanKerusakanController {
             filteredData.setPredicate(p -> true);
         });
 
-        view.getBtnReset().setOnAction(e -> view.resetForm(model.generateIdLaporan()));
+        view.getBtnReset().setOnAction(e -> resetFormOtomatis());
         view.getBtnTambah().setOnAction(e -> tanganiTambah());
         view.getBtnEdit().setOnAction(e -> tanganiEdit());
         view.getBtnHapus().setOnAction(e -> tanganiHapus());
@@ -131,14 +133,15 @@ public class LaporanKerusakanController {
         String namaAlat = view.getTxtNamaAlat().getText();
         LocalDate tanggal = view.getDpTanggal().getValue();
         String keterangan = view.getTxtKeterangan().getText();
-        String updatedBy = view.getTxtUpdatedBy().getText();
+        String updatedBy = ambilRoleAktif();
+        view.getTxtUpdatedBy().setText(updatedBy);
 
         try {
             LaporanKerusakan baru = model.tambahLaporan(namaAlat, tanggal, keterangan, updatedBy);
             view.sesuaikanLebarKolom();
             view.tampilkanAlert(Alert.AlertType.INFORMATION, JUDUL_BERHASIL,
                     "Laporan kerusakan '" + baru.getIdLaporan() + "' berhasil ditambahkan!");
-            view.resetForm(model.generateIdLaporan());
+            resetFormOtomatis();
         } catch (IllegalArgumentException ex) {
             view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN, ex.getMessage());
         }
@@ -155,7 +158,8 @@ public class LaporanKerusakanController {
         String namaAlat = view.getTxtNamaAlat().getText();
         LocalDate tanggal = view.getDpTanggal().getValue();
         String keterangan = view.getTxtKeterangan().getText();
-        String updatedBy = view.getTxtUpdatedBy().getText();
+        String updatedBy = ambilRoleAktif();
+        view.getTxtUpdatedBy().setText(updatedBy);
 
         try {
             model.editLaporan(selected, namaAlat, tanggal, keterangan, updatedBy);
@@ -163,7 +167,7 @@ public class LaporanKerusakanController {
             view.sesuaikanLebarKolom();
             view.tampilkanAlert(Alert.AlertType.INFORMATION, JUDUL_BERHASIL,
                     "Laporan kerusakan '" + selected.getIdLaporan() + "' berhasil diperbarui!");
-            view.resetForm(model.generateIdLaporan());
+            resetFormOtomatis();
         } catch (IllegalArgumentException ex) {
             view.tampilkanAlert(Alert.AlertType.WARNING, JUDUL_PERINGATAN, ex.getMessage());
         }
@@ -181,8 +185,18 @@ public class LaporanKerusakanController {
                 "Yakin ingin menghapus laporan kerusakan '" + selected.getIdLaporan() + "' (" + selected.getNamaAlat() + ")?");
         if (dikonfirmasi) {
             model.hapusLaporan(selected);
-            view.resetForm(model.generateIdLaporan());
+            resetFormOtomatis();
             view.tampilkanAlert(Alert.AlertType.INFORMATION, JUDUL_BERHASIL, "Laporan kerusakan berhasil dihapus!");
         }
+    }
+
+    private void resetFormOtomatis() {
+        view.resetForm(model.generateIdLaporan());
+        view.getTxtUpdatedBy().setText(ambilRoleAktif());
+    }
+
+    private String ambilRoleAktif() {
+        String role = Session.getRole();
+        return (role != null && !role.trim().isEmpty()) ? role : "Admin";
     }
 }
