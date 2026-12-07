@@ -1,17 +1,29 @@
 package com.pbo.sistemmanajemenlab;
 
+import com.pbo.sistemmanajemenlab.controller.DashboardController;
 import com.pbo.sistemmanajemenlab.controller.DataAlatController;
 import com.pbo.sistemmanajemenlab.controller.LaporanKerusakanController;
+import com.pbo.sistemmanajemenlab.controller.LoginController;
 import com.pbo.sistemmanajemenlab.controller.RuanganController;
+import com.pbo.sistemmanajemenlab.controller.JadwalPenggunaanController;
+import com.pbo.sistemmanajemenlab.controller.UserController;
 import com.pbo.sistemmanajemenlab.model.Alat;
 import com.pbo.sistemmanajemenlab.model.InventarisModel;
 import com.pbo.sistemmanajemenlab.model.Komputer;
 import com.pbo.sistemmanajemenlab.model.LaporanKerusakanModel;
+import com.pbo.sistemmanajemenlab.model.LoginModel;
 import com.pbo.sistemmanajemenlab.model.Proyektor;
 import com.pbo.sistemmanajemenlab.model.RuanganModel;
+import com.pbo.sistemmanajemenlab.model.JadwalPenggunaanModel;
+import com.pbo.sistemmanajemenlab.model.UserModel;
+import com.pbo.sistemmanajemenlab.session.Session;
+import com.pbo.sistemmanajemenlab.view.DashboardView;
 import com.pbo.sistemmanajemenlab.view.DataAlatView;
 import com.pbo.sistemmanajemenlab.view.LaporanKerusakanView;
+import com.pbo.sistemmanajemenlab.view.LoginView;
 import com.pbo.sistemmanajemenlab.view.RuanganView;
+import com.pbo.sistemmanajemenlab.view.JadwalPenggunaanView;
+import com.pbo.sistemmanajemenlab.view.UserView;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -272,6 +284,10 @@ public class Main {
          */
         @Override
         public void start(Stage primaryStage) {
+            LoginModel loginModel = new LoginModel();
+            LoginView loginView = new LoginView();
+            DashboardView dashboardView = new DashboardView();
+
             InventarisModel alatModel = new InventarisModel();
             alatModel.isiDataAwal();
             DataAlatView alatView = new DataAlatView();
@@ -279,33 +295,95 @@ public class Main {
             LaporanKerusakanModel laporanModel = new LaporanKerusakanModel();
             laporanModel.isiDataAwal();
             LaporanKerusakanView laporanView = new LaporanKerusakanView();
+            laporanView.getBtnKembaliDataAlat().setText("← Dashboard");
 
             RuanganModel ruanganModel = new RuanganModel();
             ruanganModel.isiDataAwal();
             RuanganView ruanganView = new RuanganView();
+            ruanganView.getBtnKeDataAlat().setText("← Dashboard");
 
-            Scene scene = new Scene(alatView.getRoot(), LEBAR_WINDOW, TINGGI_WINDOW);
+            JadwalPenggunaanModel jadwalModel = new JadwalPenggunaanModel();
+            jadwalModel.isiDataAwal();
+            JadwalPenggunaanView jadwalView = new JadwalPenggunaanView(ruanganModel);
+            jadwalView.getBtnKembaliRuangan().setText("← Dashboard");
+
+            UserModel userModel = new UserModel();
+            userModel.isiDataAwal();
+            UserView userView = new UserView();
+            userView.getBtnKeDataAlat().setText("← Dashboard");
+
+            Scene scene = new Scene(loginView.getRoot(), LEBAR_WINDOW, TINGGI_WINDOW);
+
+            DashboardController dashboardController = new DashboardController(
+                    dashboardView,
+                    () -> scene.setRoot(alatView.getRoot()),
+                    () -> scene.setRoot(laporanView.getRoot()),
+                    () -> scene.setRoot(jadwalView.getRoot()),
+                    () -> scene.setRoot(ruanganView.getRoot()),
+                    () -> scene.setRoot(userView.getRoot()),
+                    () -> scene.setRoot(loginView.getRoot())
+            );
+
+            new LoginController(loginModel, loginView, () -> {
+                dashboardController.perbaruiTampilanRole();
+                terapkanHakAksesShortcut(alatView, laporanView, ruanganView);
+                scene.setRoot(dashboardView.getRoot());
+            });
 
             new DataAlatController(
                     alatModel, alatView,
                     () -> scene.setRoot(laporanView.getRoot()),
-                    () -> scene.setRoot(ruanganView.getRoot())
+                    () -> scene.setRoot(ruanganView.getRoot()),
+                    () -> scene.setRoot(userView.getRoot()),
+                    () -> scene.setRoot(dashboardView.getRoot())
             );
             new LaporanKerusakanController(
                     laporanModel, laporanView,
-                    () -> scene.setRoot(alatView.getRoot()),
-                    () -> scene.setRoot(ruanganView.getRoot())
+                    () -> scene.setRoot(dashboardView.getRoot()),
+                    () -> scene.setRoot(ruanganView.getRoot()),
+                    () -> scene.setRoot(userView.getRoot())
             );
             new RuanganController(
                     ruanganModel, ruanganView,
-                    () -> scene.setRoot(alatView.getRoot()),
-                    () -> scene.setRoot(laporanView.getRoot())
+                    () -> scene.setRoot(dashboardView.getRoot()),
+                    () -> scene.setRoot(laporanView.getRoot()),
+                    () -> scene.setRoot(jadwalView.getRoot())
+            );
+            new JadwalPenggunaanController(jadwalModel, jadwalView,
+                    () -> scene.setRoot(dashboardView.getRoot()));
+            new UserController(
+                    userModel, userView,
+                    () -> scene.setRoot(dashboardView.getRoot()),
+                    () -> scene.setRoot(laporanView.getRoot()),
+                    () -> scene.setRoot(ruanganView.getRoot())
             );
 
             primaryStage.setTitle("Sistem Manajemen Laboratorium Komputer");
             primaryStage.setMinWidth(MIN_LEBAR_WINDOW);
             primaryStage.setScene(scene);
             primaryStage.show();
+        }
+
+        private void terapkanHakAksesShortcut(DataAlatView alatView,
+                                              LaporanKerusakanView laporanView,
+                                              RuanganView ruanganView) {
+            String role = Session.getRole() != null ? Session.getRole().trim().toLowerCase() : "";
+            boolean isAdmin = "admin".equals(role);
+            boolean bolehRuangan = isAdmin || "kepala lab".equals(role) || "kepalalab".equals(role)
+                    || "kepala laboratorium".equals(role) || "mahasiswa".equals(role);
+
+            alatView.getBtnKeRuanganLab().setVisible(bolehRuangan);
+            alatView.getBtnKeRuanganLab().setManaged(bolehRuangan);
+            alatView.getBtnKeManajemenUser().setVisible(isAdmin);
+            alatView.getBtnKeManajemenUser().setManaged(isAdmin);
+
+            laporanView.getBtnKeRuanganLab().setVisible(bolehRuangan);
+            laporanView.getBtnKeRuanganLab().setManaged(bolehRuangan);
+            laporanView.getBtnKeManajemenUser().setVisible(isAdmin);
+            laporanView.getBtnKeManajemenUser().setManaged(isAdmin);
+
+            ruanganView.getBtnKeLaporanKerusakan().setVisible(true);
+            ruanganView.getBtnKeLaporanKerusakan().setManaged(true);
         }
     }
 }

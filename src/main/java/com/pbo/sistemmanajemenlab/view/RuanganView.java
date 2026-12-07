@@ -35,6 +35,7 @@ public class RuanganView {
     private final VBox root;
     private final Button btnKeDataAlat = new Button("← Data Alat");
     private final Button btnKeLaporanKerusakan = new Button("Laporan Kerusakan →");
+    private final Button btnKeJadwalPenggunaan = new Button("Jadwal Penggunaan →");
 
     private final TextField txtCari = new TextField();
     private final Button btnCari = new Button("Cari");
@@ -76,6 +77,7 @@ public class RuanganView {
     private HBox buatTopBar() {
         btnKeDataAlat.setStyle("-fx-background-color: #455A64; -fx-text-fill: white; -fx-font-weight: bold;");
         btnKeLaporanKerusakan.setStyle("-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;");
+        btnKeJadwalPenggunaan.setStyle("-fx-background-color: #5E35B1; -fx-text-fill: white; -fx-font-weight: bold;");
 
         Label lblJudul = new Label("Manajemen Data Ruangan Laboratorium");
         lblJudul.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
@@ -86,7 +88,8 @@ public class RuanganView {
         titleBox.setAlignment(Pos.CENTER);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
 
-        HBox topBar = new HBox(10, btnKeDataAlat, titleBox, btnKeLaporanKerusakan);
+        HBox navigasiKanan = new HBox(8, btnKeLaporanKerusakan, btnKeJadwalPenggunaan);
+        HBox topBar = new HBox(10, btnKeDataAlat, titleBox, navigasiKanan);
         topBar.setAlignment(Pos.CENTER);
         topBar.setPadding(new Insets(5, 0, 5, 0));
         return topBar;
@@ -281,6 +284,10 @@ public class RuanganView {
 
     public Button getBtnKeLaporanKerusakan() {
         return btnKeLaporanKerusakan;
+    }
+
+    public Button getBtnKeJadwalPenggunaan() {
+        return btnKeJadwalPenggunaan;
     }
 
     public TextField getTxtCari() {

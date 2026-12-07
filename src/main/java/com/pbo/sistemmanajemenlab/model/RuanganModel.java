@@ -32,14 +32,15 @@ public class RuanganModel {
     }
 
     /**
-     * Mengisi data awal contoh ruangan laboratorium komputer.
+     * Mengisi data awal ruangan laboratorium komputer.
      */
     public void isiDataAwal() {
         daftarRuangan.clear();
-        daftarRuangan.add(new Ruangan("RNG-001", "Lab Komputer 1", 35, KETERANGAN_BAIK, STATUS_TERSEDIA, null));
-        daftarRuangan.add(new Ruangan("RNG-002", "Lab Komputer 2", 30, KETERANGAN_BAIK, STATUS_DIPAKAI, null));
-        daftarRuangan.add(new Ruangan("RNG-003", "Lab Jaringan", 25, KETERANGAN_PERBAIKAN, STATUS_DALAM_PERBAIKAN, LocalDate.now()));
-        daftarRuangan.add(new Ruangan("RNG-004", "Lab Multimedia", 20, KETERANGAN_PERAWATAN, STATUS_TERSEDIA, null));
+        daftarRuangan.add(new Ruangan("RNG-001", "Lab R1", 30, KETERANGAN_BAIK, STATUS_TERSEDIA, null));
+        daftarRuangan.add(new Ruangan("RNG-002", "Lab R2", 30, KETERANGAN_BAIK, STATUS_DIPAKAI, null));
+        daftarRuangan.add(new Ruangan("RNG-003", "Lab R3", 30, KETERANGAN_PERBAIKAN, STATUS_DALAM_PERBAIKAN, LocalDate.now()));
+        daftarRuangan.add(new Ruangan("RNG-004", "Lab R4", 25, KETERANGAN_PERAWATAN, STATUS_TERSEDIA, null));
+        daftarRuangan.add(new Ruangan("RNG-005", "Lab RPL", 30, KETERANGAN_PERAWATAN, STATUS_TERSEDIA, null));
     }
 
     /**

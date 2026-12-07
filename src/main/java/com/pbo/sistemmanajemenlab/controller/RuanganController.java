@@ -24,6 +24,7 @@ public class RuanganController {
     private final FilteredList<Ruangan> filteredData;
     private final Runnable onKeDataAlat;
     private final Runnable onKeLaporanKerusakan;
+    private final Runnable onKeJadwalPenggunaan;
 
     /**
      * Membuat instance {@link RuanganController} dan memasang seluruh event handler.
@@ -35,10 +36,18 @@ public class RuanganController {
      */
     public RuanganController(RuanganModel model, RuanganView view,
                              Runnable onKeDataAlat, Runnable onKeLaporanKerusakan) {
+        this(model, view, onKeDataAlat, onKeLaporanKerusakan, null);
+    }
+
+    /** Membuat controller ruangan dengan dukungan navigasi ke halaman jadwal penggunaan. */
+    public RuanganController(RuanganModel model, RuanganView view,
+                             Runnable onKeDataAlat, Runnable onKeLaporanKerusakan,
+                             Runnable onKeJadwalPenggunaan) {
         this.model = model;
         this.view = view;
         this.onKeDataAlat = onKeDataAlat;
         this.onKeLaporanKerusakan = onKeLaporanKerusakan;
+        this.onKeJadwalPenggunaan = onKeJadwalPenggunaan;
         this.filteredData = new FilteredList<>(model.getDaftarRuangan(), p -> true);
 
         inisialisasiTampilan();
@@ -60,6 +69,11 @@ public class RuanganController {
         view.getBtnKeLaporanKerusakan().setOnAction(e -> {
             if (onKeLaporanKerusakan != null) {
                 onKeLaporanKerusakan.run();
+            }
+        });
+        view.getBtnKeJadwalPenggunaan().setOnAction(e -> {
+            if (onKeJadwalPenggunaan != null) {
+                onKeJadwalPenggunaan.run();
             }
         });
 

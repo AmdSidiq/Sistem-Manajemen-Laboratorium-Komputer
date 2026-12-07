@@ -25,6 +25,8 @@ public class DataAlatController {
     private final FilteredList<DataAlatRow> filteredData;
     private final Runnable onKeLaporanKerusakan;
     private final Runnable onKeRuanganLab;
+    private final Runnable onKeManajemenUser;
+    private final Runnable onKeDashboard;
 
     /**
      * Membuat instance {@link DataAlatController}, memuat data ke tabel, dan memasang seluruh event handler.
@@ -33,7 +35,7 @@ public class DataAlatController {
      * @param view  instance {@link DataAlatView} yang menampilkan antarmuka pengguna
      */
     public DataAlatController(InventarisModel model, DataAlatView view) {
-        this(model, view, null, null);
+        this(model, view, null, null, null, null);
     }
 
     /**
@@ -44,7 +46,7 @@ public class DataAlatController {
      * @param onKeLaporanKerusakan aksi navigasi ke halaman Laporan Kerusakan (boleh null)
      */
     public DataAlatController(InventarisModel model, DataAlatView view, Runnable onKeLaporanKerusakan) {
-        this(model, view, onKeLaporanKerusakan, null);
+        this(model, view, onKeLaporanKerusakan, null, null, null);
     }
 
     /**
@@ -57,10 +59,42 @@ public class DataAlatController {
      */
     public DataAlatController(InventarisModel model, DataAlatView view,
                               Runnable onKeLaporanKerusakan, Runnable onKeRuanganLab) {
+        this(model, view, onKeLaporanKerusakan, onKeRuanganLab, null, null);
+    }
+
+    /**
+     * Membuat instance {@link DataAlatController} dengan dukungan navigasi penuh ke seluruh modul.
+     *
+     * @param model                instance {@link InventarisModel} yang mengelola data inventaris
+     * @param view                 instance {@link DataAlatView} yang menampilkan antarmuka pengguna
+     * @param onKeLaporanKerusakan aksi navigasi ke halaman Laporan Kerusakan (boleh null)
+     * @param onKeRuanganLab       aksi navigasi ke halaman Ruangan Lab (boleh null)
+     * @param onKeManajemenUser    aksi navigasi ke halaman Manajemen Pengguna (boleh null)
+     */
+    public DataAlatController(InventarisModel model, DataAlatView view,
+                              Runnable onKeLaporanKerusakan, Runnable onKeRuanganLab, Runnable onKeManajemenUser) {
+        this(model, view, onKeLaporanKerusakan, onKeRuanganLab, onKeManajemenUser, null);
+    }
+
+    /**
+     * Membuat instance {@link DataAlatController} dengan dukungan navigasi penuh termasuk kembali ke Dashboard.
+     *
+     * @param model                instance {@link InventarisModel} yang mengelola data inventaris
+     * @param view                 instance {@link DataAlatView} yang menampilkan antarmuka pengguna
+     * @param onKeLaporanKerusakan aksi navigasi ke halaman Laporan Kerusakan (boleh null)
+     * @param onKeRuanganLab       aksi navigasi ke halaman Ruangan Lab (boleh null)
+     * @param onKeManajemenUser    aksi navigasi ke halaman Manajemen Pengguna (boleh null)
+     * @param onKeDashboard        aksi kembali ke Dashboard (boleh null)
+     */
+    public DataAlatController(InventarisModel model, DataAlatView view,
+                              Runnable onKeLaporanKerusakan, Runnable onKeRuanganLab,
+                              Runnable onKeManajemenUser, Runnable onKeDashboard) {
         this.model = model;
         this.view = view;
         this.onKeLaporanKerusakan = onKeLaporanKerusakan;
         this.onKeRuanganLab = onKeRuanganLab;
+        this.onKeManajemenUser = onKeManajemenUser;
+        this.onKeDashboard = onKeDashboard;
         this.filteredData = new FilteredList<>(model.getDaftarAlat(), p -> true);
 
         inisialisasiTabel();
@@ -73,6 +107,11 @@ public class DataAlatController {
     }
 
     private void pasangEventHandlers() {
+        view.getBtnKeDashboard().setOnAction(e -> {
+            if (onKeDashboard != null) {
+                onKeDashboard.run();
+            }
+        });
         view.getBtnKeLaporanKerusakan().setOnAction(e -> {
             if (onKeLaporanKerusakan != null) {
                 onKeLaporanKerusakan.run();
@@ -81,6 +120,11 @@ public class DataAlatController {
         view.getBtnKeRuanganLab().setOnAction(e -> {
             if (onKeRuanganLab != null) {
                 onKeRuanganLab.run();
+            }
+        });
+        view.getBtnKeManajemenUser().setOnAction(e -> {
+            if (onKeManajemenUser != null) {
+                onKeManajemenUser.run();
             }
         });
         view.getCmbKategori().setOnAction(e -> tanganiPerubahanKategori());

@@ -23,6 +23,7 @@ public class LaporanKerusakanController {
     private final FilteredList<LaporanKerusakan> filteredData;
     private final Runnable onKembaliKeDataAlat;
     private final Runnable onKeRuanganLab;
+    private final Runnable onKeManajemenUser;
 
     /**
      * Membuat instance {@link LaporanKerusakanController} dan memasang seluruh event handler.
@@ -32,7 +33,7 @@ public class LaporanKerusakanController {
      * @param onKembaliKeDataAlat aksi navigasi untuk kembali ke halaman Data Alat (boleh null)
      */
     public LaporanKerusakanController(LaporanKerusakanModel model, LaporanKerusakanView view, Runnable onKembaliKeDataAlat) {
-        this(model, view, onKembaliKeDataAlat, null);
+        this(model, view, onKembaliKeDataAlat, null, null);
     }
 
     /**
@@ -45,10 +46,25 @@ public class LaporanKerusakanController {
      */
     public LaporanKerusakanController(LaporanKerusakanModel model, LaporanKerusakanView view,
                                       Runnable onKembaliKeDataAlat, Runnable onKeRuanganLab) {
+        this(model, view, onKembaliKeDataAlat, onKeRuanganLab, null);
+    }
+
+    /**
+     * Membuat instance {@link LaporanKerusakanController} dengan dukungan navigasi ke seluruh modul utama.
+     *
+     * @param model               instance {@link LaporanKerusakanModel}
+     * @param view                instance {@link LaporanKerusakanView}
+     * @param onKembaliKeDataAlat aksi navigasi ke halaman Data Alat (boleh null)
+     * @param onKeRuanganLab      aksi navigasi ke halaman Ruangan Lab (boleh null)
+     * @param onKeManajemenUser   aksi navigasi ke halaman Manajemen Pengguna (boleh null)
+     */
+    public LaporanKerusakanController(LaporanKerusakanModel model, LaporanKerusakanView view,
+                                      Runnable onKembaliKeDataAlat, Runnable onKeRuanganLab, Runnable onKeManajemenUser) {
         this.model = model;
         this.view = view;
         this.onKembaliKeDataAlat = onKembaliKeDataAlat;
         this.onKeRuanganLab = onKeRuanganLab;
+        this.onKeManajemenUser = onKeManajemenUser;
         this.filteredData = new FilteredList<>(model.getDaftarLaporan(), p -> true);
 
         inisialisasiTampilan();
@@ -70,6 +86,11 @@ public class LaporanKerusakanController {
         view.getBtnKeRuanganLab().setOnAction(e -> {
             if (onKeRuanganLab != null) {
                 onKeRuanganLab.run();
+            }
+        });
+        view.getBtnKeManajemenUser().setOnAction(e -> {
+            if (onKeManajemenUser != null) {
+                onKeManajemenUser.run();
             }
         });
 

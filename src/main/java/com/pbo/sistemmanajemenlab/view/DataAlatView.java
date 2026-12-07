@@ -31,8 +31,10 @@ public class DataAlatView {
     private static final String STYLE_PANEL = "-fx-border-color: #CCCCCC; -fx-border-radius: 5; -fx-background-color: #F9F9F9; -fx-background-radius: 5;";
 
     private final VBox root;
+    private final Button btnKeDashboard = new Button("← Dashboard");
     private final Button btnKeLaporanKerusakan = new Button("Laporan Kerusakan →");
     private final Button btnKeRuanganLab = new Button("Ruangan Lab →");
+    private final Button btnKeManajemenUser = new Button("Manajemen User →");
     private final TextField txtCari = new TextField();
     private final Button btnCari = new Button("Cari");
     private final Button btnResetCari = new Button("Tampilkan Semua");
@@ -78,8 +80,7 @@ public class DataAlatView {
     }
 
     private HBox buatHeader() {
-        Region spacerKiri = new Region();
-        spacerKiri.setMinWidth(150);
+        btnKeDashboard.setStyle("-fx-background-color: #455A64; -fx-text-fill: white; -fx-font-weight: bold;");
 
         Label lblJudul = new Label("Sistem Manajemen Laboratorium Komputer");
         lblJudul.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
@@ -92,11 +93,12 @@ public class DataAlatView {
 
         btnKeLaporanKerusakan.setStyle("-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;");
         btnKeRuanganLab.setStyle("-fx-background-color: #00897B; -fx-text-fill: white; -fx-font-weight: bold;");
+        btnKeManajemenUser.setStyle("-fx-background-color: #3949AB; -fx-text-fill: white; -fx-font-weight: bold;");
 
-        HBox navBox = new HBox(8, btnKeLaporanKerusakan, btnKeRuanganLab);
+        HBox navBox = new HBox(8, btnKeLaporanKerusakan, btnKeRuanganLab, btnKeManajemenUser);
         navBox.setAlignment(Pos.CENTER_RIGHT);
 
-        HBox topBar = new HBox(10, spacerKiri, titleBox, navBox);
+        HBox topBar = new HBox(10, btnKeDashboard, titleBox, navBox);
         topBar.setAlignment(Pos.CENTER);
         topBar.setPadding(new Insets(5, 0, 5, 0));
         return topBar;
@@ -342,12 +344,20 @@ public class DataAlatView {
         return root;
     }
 
+    public Button getBtnKeDashboard() {
+        return btnKeDashboard;
+    }
+
     public Button getBtnKeLaporanKerusakan() {
         return btnKeLaporanKerusakan;
     }
 
     public Button getBtnKeRuanganLab() {
         return btnKeRuanganLab;
+    }
+
+    public Button getBtnKeManajemenUser() {
+        return btnKeManajemenUser;
     }
 
     public TextField getTxtCari() {
