@@ -54,16 +54,9 @@ public class LoginView {
         lblJudulSistem.setWrapText(true);
 
         Label lblDeskripsi = new Label(
-                "Aplikasi terpadu untuk mengelola operasional dan administrasi laboratorium komputer secara terstruktur dan efisien.");
+                "Aplikasi Pengelolaan Inventaris dan Peminjaman Perangkat Laboratorium Berbasis JavaFX");
         lblDeskripsi.setStyle("-fx-font-size: 13px; -fx-text-fill: #E8EAF6;");
         lblDeskripsi.setWrapText(true);
-
-        VBox daftarFitur = new VBox(8,
-                buatItemFitur("• Pengelolaan inventaris alat & spesifikasi perangkat"),
-                buatItemFitur("• Pencatatan dan pemantauan laporan kerusakan"),
-                buatItemFitur("• Penjadwalan penggunaan lab anti-bentrok"),
-                buatItemFitur("• Manajemen ruangan dan hak akses berbasis role")
-        );
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -71,20 +64,13 @@ public class LoginView {
         Label lblFooter = new Label("Jurusan Ilmu Komputer • Universitas Lampung");
         lblFooter.setStyle("-fx-font-size: 11px; -fx-text-fill: #C5CAE9;");
 
-        VBox panelKiri = new VBox(14, lblBadge, lblJudulSistem, lblDeskripsi, new Separator(), daftarFitur, spacer, lblFooter);
+        VBox panelKiri = new VBox(14, lblBadge, lblJudulSistem, lblDeskripsi, spacer, lblFooter);
         panelKiri.setPrefWidth(LEBAR_PANEL_KIRI);
         panelKiri.setMinWidth(LEBAR_PANEL_KIRI);
         panelKiri.setPadding(new Insets(PADDING_PANEL));
         panelKiri.setStyle("-fx-background-color: linear-gradient(to bottom right, #1A237E, #283593); "
                 + "-fx-background-radius: 12 0 0 12;");
         return panelKiri;
-    }
-
-    private Label buatItemFitur(String teks) {
-        Label lbl = new Label(teks);
-        lbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #E8EAF6;");
-        lbl.setWrapText(true);
-        return lbl;
     }
 
     private VBox buatPanelKanan() {

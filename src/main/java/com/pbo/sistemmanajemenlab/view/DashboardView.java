@@ -210,6 +210,13 @@ public class DashboardView {
         });
     }
 
+    /** Memperbarui nama, role, dan inisial pada card profil sidebar. */
+    public void tampilkanProfil(String nama, String role) {
+        lblProfilNama.setText(nama);
+        lblProfilRole.setText(role);
+        lblAvatar.setText(ambilInisial(nama));
+    }
+
     private String ambilInisial(String nama) {
         if (nama == null || nama.trim().isEmpty()) {
             return "US";

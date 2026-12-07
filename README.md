@@ -102,7 +102,7 @@ SistemManajemenLab/
 
 ## Cara Menjalankan Program
 
-### 1. Melalui Apache NetBeans (Direkomendasikan)
+### 1. Melalui Apache NetBeans
 * **Mode GUI JavaFX (Lengkap dengan Login, Dashboard, & MVC):**
   1. Buka folder `SistemManajemenLab` di Apache NetBeans.
   2. Klik kanan file `src/main/java/com/pbo/sistemmanajemenlab/Launcher.java`.

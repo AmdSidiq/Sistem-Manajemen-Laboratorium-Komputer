@@ -75,6 +75,7 @@ public class DashboardController {
         boolean aksesPenggunaan = false;
         boolean aksesRuangan = false;
         boolean aksesUser = false;
+        String namaProfil = username;
 
         if ("admin".equals(roleLower)) {
             aksesDataAlat = true;
@@ -82,22 +83,26 @@ public class DashboardController {
             aksesPenggunaan = true;
             aksesRuangan = true;
             aksesUser = true;
+            namaProfil = "Ahmad";
             view.getLblRoleInfo().setText("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium.");
         } else if ("petugas".equals(roleLower)) {
             aksesDataAlat = true;
             aksesKerusakan = true;
             aksesPenggunaan = true;
+            namaProfil = "Sidiq";
             view.getLblRoleInfo().setText("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium.");
         } else if ("kepala lab".equals(roleLower) || "kepalalab".equals(roleLower) || "kepala laboratorium".equals(roleLower)) {
             aksesDataAlat = true;
             aksesKerusakan = true;
             aksesPenggunaan = true;
             aksesRuangan = true;
+            namaProfil = "Febri";
             view.getLblRoleInfo().setText("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium.");
         } else if ("mahasiswa".equals(roleLower)) {
             aksesKerusakan = true;
             aksesPenggunaan = true;
             aksesRuangan = true;
+            namaProfil = "Ansyah";
             view.getLblRoleInfo().setText("Pilih salah satu menu di panel sebelah kiri untuk mulai mengelola data laboratorium.");
         } else {
             view.getLblRoleInfo().setText("Peran pengguna tidak dikenali. Hubungi Admin.");
@@ -108,6 +113,7 @@ public class DashboardController {
         view.aturVisibilitasMenu(view.getBtnPenggunaanLab(), aksesPenggunaan);
         view.aturVisibilitasMenu(view.getBtnRuanganLab(), aksesRuangan);
         view.aturVisibilitasMenu(view.getBtnManajemenUser(), aksesUser);
+        view.tampilkanProfil(namaProfil, role);
     }
 
     private void jalankanAksi(Runnable aksi) {
