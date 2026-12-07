@@ -83,16 +83,6 @@ public class LaporanKerusakanController {
                 onKembaliKeDataAlat.run();
             }
         });
-        view.getBtnKeRuanganLab().setOnAction(e -> {
-            if (onKeRuanganLab != null) {
-                onKeRuanganLab.run();
-            }
-        });
-        view.getBtnKeManajemenUser().setOnAction(e -> {
-            if (onKeManajemenUser != null) {
-                onKeManajemenUser.run();
-            }
-        });
 
         view.getTableLaporan().getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel != null) {
@@ -113,7 +103,7 @@ public class LaporanKerusakanController {
         view.getBtnHapus().setOnAction(e -> tanganiHapus());
 
         Runnable aksiEnterForm = () -> {
-            if (view.getTableLaporan().getSelectionModel().getSelectedItem() != null) {
+            if (view.getBtnEdit().isVisible() && view.getTableLaporan().getSelectionModel().getSelectedItem() != null) {
                 view.getBtnEdit().fire();
             } else {
                 view.getBtnTambah().fire();

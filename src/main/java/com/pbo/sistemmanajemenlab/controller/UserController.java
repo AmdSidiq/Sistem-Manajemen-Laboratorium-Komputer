@@ -53,8 +53,6 @@ public class UserController {
 
     private void pasangEventHandlers() {
         view.getBtnKeDataAlat().setOnAction(e -> jalankanNavigasi(onKeDataAlat));
-        view.getBtnKeLaporanKerusakan().setOnAction(e -> jalankanNavigasi(onKeLaporanKerusakan));
-        view.getBtnKeRuanganLab().setOnAction(e -> jalankanNavigasi(onKeRuanganLab));
 
         view.getTableUser().getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel != null) {

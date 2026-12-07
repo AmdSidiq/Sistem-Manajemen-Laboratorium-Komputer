@@ -40,6 +40,7 @@ public class JadwalPenggunaanView {
     private final Button btnEdit = new Button("Edit");
     private final Button btnHapus = new Button("Hapus");
     private final Button btnReset = new Button("Reset");
+    private final VBox panelForm;
     private final TableView<JadwalPenggunaan> tableJadwal = new TableView<>();
     private static final DateTimeFormatter JAM = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -80,7 +81,7 @@ public class JadwalPenggunaanView {
         HBox tombol = new HBox(SPACING_FORM, btnTambah, btnEdit, btnHapus, btnReset);
         tombol.setAlignment(Pos.CENTER_LEFT); tombol.setPadding(new Insets(5, 0, 0, 0));
         Label judulForm = new Label("Form Jadwal Penggunaan"); judulForm.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
-        VBox panelForm = new VBox(SPACING_FORM, judulForm, form, tombol);
+        panelForm = new VBox(SPACING_FORM, judulForm, form, tombol);
         panelForm.setPadding(new Insets(PADDING_PANEL)); panelForm.setStyle(STYLE_PANEL);
         konfigurasiTabel();
         root = new VBox(SPACING_UTAMA, header, pencarian, panelForm, tableJadwal); root.setPadding(new Insets(PADDING_UTAMA)); VBox.setVgrow(tableJadwal, Priority.ALWAYS);
@@ -110,6 +111,16 @@ public class JadwalPenggunaanView {
         }
     }
     public void resetForm(String id) { tableJadwal.getSelectionModel().clearSelection(); txtId.setText(id); dpTanggal.setValue(LocalDate.now()); txtWaktuMulai.clear(); txtDurasi.clear(); cmbRuangan.setValue(null); txtNamaPeminjam.clear(); txtKeterangan.clear(); }
+
+    /**
+     * Mengatur mode tampilan hanya-baca (Read-Only) dengan menyembunyikan form CRUD.
+     *
+     * @param readOnly true untuk mode Read-Only (misal Mahasiswa), false untuk CRUD penuh
+     */
+    public void aturAksesReadOnly(boolean readOnly) {
+        panelForm.setVisible(!readOnly);
+        panelForm.setManaged(!readOnly);
+    }
     public void tampilkanAlert(Alert.AlertType tipe, String judul, String pesan) { Alert a = new Alert(tipe); a.setTitle(judul); a.setHeaderText(null); a.setContentText(pesan); a.showAndWait(); }
     public boolean tampilkanKonfirmasi(String judul, String pesan) { Alert a = new Alert(Alert.AlertType.CONFIRMATION, pesan, ButtonType.OK, ButtonType.CANCEL); a.setTitle(judul); return a.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK; }
     public VBox getRoot() { return root; } public Button getBtnKembaliRuangan() { return btnKembaliRuangan; } public TextField getTxtCari() { return txtCari; } public Button getBtnCari() { return btnCari; } public Button getBtnResetCari() { return btnResetCari; } public TextField getTxtId() { return txtId; } public DatePicker getDpTanggal() { return dpTanggal; } public TextField getTxtWaktuMulai() { return txtWaktuMulai; } public TextField getTxtDurasi() { return txtDurasi; } public ComboBox<Ruangan> getCmbRuangan() { return cmbRuangan; } public TextField getTxtNamaPeminjam() { return txtNamaPeminjam; } public TextField getTxtKeterangan() { return txtKeterangan; } public Button getBtnTambah() { return btnTambah; } public Button getBtnEdit() { return btnEdit; } public Button getBtnHapus() { return btnHapus; } public Button getBtnReset() { return btnReset; } public TableView<JadwalPenggunaan> getTableJadwal() { return tableJadwal; }

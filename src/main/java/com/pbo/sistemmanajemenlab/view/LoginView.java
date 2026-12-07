@@ -115,7 +115,7 @@ public class LoginView {
         lblError.setVisible(false);
         lblError.setManaged(false);
 
-        Label lblInfoDb = new Label("Database: MySQL Laragon (sistem_lab_komputer)");
+        Label lblInfoDb = new Label("");
         lblInfoDb.setStyle("-fx-font-size: 11px; -fx-text-fill: #888888;");
 
         VBox panelKanan = new VBox(12,

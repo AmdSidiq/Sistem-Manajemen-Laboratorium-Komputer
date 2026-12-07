@@ -30,9 +30,7 @@ public class UserView {
     private static final String STYLE_PANEL = "-fx-border-color: #CCCCCC; -fx-border-radius: 5; -fx-background-color: #F9F9F9; -fx-background-radius: 5;";
 
     private final VBox root;
-    private final Button btnKeDataAlat = new Button("← Data Alat");
-    private final Button btnKeLaporanKerusakan = new Button("Laporan Kerusakan");
-    private final Button btnKeRuanganLab = new Button("Ruangan Lab");
+    private final Button btnKeDataAlat = new Button("← Dashboard");
 
     private final TextField txtCari = new TextField();
     private final Button btnCari = new Button("Cari");
@@ -67,8 +65,6 @@ public class UserView {
 
     private HBox buatTopBar() {
         btnKeDataAlat.setStyle("-fx-background-color: #455A64; -fx-text-fill: white; -fx-font-weight: bold;");
-        btnKeLaporanKerusakan.setStyle("-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;");
-        btnKeRuanganLab.setStyle("-fx-background-color: #00897B; -fx-text-fill: white; -fx-font-weight: bold;");
 
         Label lblJudul = new Label("Manajemen Pengguna (User Management)");
         lblJudul.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
@@ -79,10 +75,10 @@ public class UserView {
         titleBox.setAlignment(Pos.CENTER);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
 
-        HBox navKanan = new HBox(8, btnKeLaporanKerusakan, btnKeRuanganLab);
-        navKanan.setAlignment(Pos.CENTER_RIGHT);
+        Region spacerKanan = new Region();
+        spacerKanan.setMinWidth(110);
 
-        HBox topBar = new HBox(10, btnKeDataAlat, titleBox, navKanan);
+        HBox topBar = new HBox(10, btnKeDataAlat, titleBox, spacerKanan);
         topBar.setAlignment(Pos.CENTER);
         topBar.setPadding(new Insets(5, 0, 5, 0));
         return topBar;
@@ -241,14 +237,6 @@ public class UserView {
 
     public Button getBtnKeDataAlat() {
         return btnKeDataAlat;
-    }
-
-    public Button getBtnKeLaporanKerusakan() {
-        return btnKeLaporanKerusakan;
-    }
-
-    public Button getBtnKeRuanganLab() {
-        return btnKeRuanganLab;
     }
 
     public TextField getTxtCari() {

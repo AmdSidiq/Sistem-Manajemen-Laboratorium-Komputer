@@ -66,16 +66,6 @@ public class RuanganController {
                 onKeDataAlat.run();
             }
         });
-        view.getBtnKeLaporanKerusakan().setOnAction(e -> {
-            if (onKeLaporanKerusakan != null) {
-                onKeLaporanKerusakan.run();
-            }
-        });
-        view.getBtnKeJadwalPenggunaan().setOnAction(e -> {
-            if (onKeJadwalPenggunaan != null) {
-                onKeJadwalPenggunaan.run();
-            }
-        });
 
         view.getTableRuangan().getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel != null) {

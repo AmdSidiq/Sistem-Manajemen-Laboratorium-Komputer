@@ -32,9 +32,6 @@ public class DataAlatView {
 
     private final VBox root;
     private final Button btnKeDashboard = new Button("← Dashboard");
-    private final Button btnKeLaporanKerusakan = new Button("Laporan Kerusakan →");
-    private final Button btnKeRuanganLab = new Button("Ruangan Lab →");
-    private final Button btnKeManajemenUser = new Button("Manajemen User →");
     private final TextField txtCari = new TextField();
     private final Button btnCari = new Button("Cari");
     private final Button btnResetCari = new Button("Tampilkan Semua");
@@ -91,14 +88,10 @@ public class DataAlatView {
         titleBox.setAlignment(Pos.CENTER);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
 
-        btnKeLaporanKerusakan.setStyle("-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;");
-        btnKeRuanganLab.setStyle("-fx-background-color: #00897B; -fx-text-fill: white; -fx-font-weight: bold;");
-        btnKeManajemenUser.setStyle("-fx-background-color: #3949AB; -fx-text-fill: white; -fx-font-weight: bold;");
+        Region spacerKanan = new Region();
+        spacerKanan.setMinWidth(110);
 
-        HBox navBox = new HBox(8, btnKeLaporanKerusakan, btnKeRuanganLab, btnKeManajemenUser);
-        navBox.setAlignment(Pos.CENTER_RIGHT);
-
-        HBox topBar = new HBox(10, btnKeDashboard, titleBox, navBox);
+        HBox topBar = new HBox(10, btnKeDashboard, titleBox, spacerKanan);
         topBar.setAlignment(Pos.CENTER);
         topBar.setPadding(new Insets(5, 0, 5, 0));
         return topBar;
@@ -346,18 +339,6 @@ public class DataAlatView {
 
     public Button getBtnKeDashboard() {
         return btnKeDashboard;
-    }
-
-    public Button getBtnKeLaporanKerusakan() {
-        return btnKeLaporanKerusakan;
-    }
-
-    public Button getBtnKeRuanganLab() {
-        return btnKeRuanganLab;
-    }
-
-    public Button getBtnKeManajemenUser() {
-        return btnKeManajemenUser;
     }
 
     public TextField getTxtCari() {

@@ -326,7 +326,7 @@ public class Main {
 
             new LoginController(loginModel, loginView, () -> {
                 dashboardController.perbaruiTampilanRole();
-                terapkanHakAksesShortcut(alatView, laporanView, ruanganView);
+                terapkanPembatasanRole(laporanView, jadwalView, ruanganView);
                 scene.setRoot(dashboardView.getRoot());
             });
 
@@ -364,26 +364,15 @@ public class Main {
             primaryStage.show();
         }
 
-        private void terapkanHakAksesShortcut(DataAlatView alatView,
-                                              LaporanKerusakanView laporanView,
-                                              RuanganView ruanganView) {
+        private void terapkanPembatasanRole(LaporanKerusakanView laporanView,
+                                            JadwalPenggunaanView jadwalView,
+                                            RuanganView ruanganView) {
             String role = Session.getRole() != null ? Session.getRole().trim().toLowerCase() : "";
-            boolean isAdmin = "admin".equals(role);
-            boolean bolehRuangan = isAdmin || "kepala lab".equals(role) || "kepalalab".equals(role)
-                    || "kepala laboratorium".equals(role) || "mahasiswa".equals(role);
+            boolean isMahasiswa = "mahasiswa".equals(role);
 
-            alatView.getBtnKeRuanganLab().setVisible(bolehRuangan);
-            alatView.getBtnKeRuanganLab().setManaged(bolehRuangan);
-            alatView.getBtnKeManajemenUser().setVisible(isAdmin);
-            alatView.getBtnKeManajemenUser().setManaged(isAdmin);
-
-            laporanView.getBtnKeRuanganLab().setVisible(bolehRuangan);
-            laporanView.getBtnKeRuanganLab().setManaged(bolehRuangan);
-            laporanView.getBtnKeManajemenUser().setVisible(isAdmin);
-            laporanView.getBtnKeManajemenUser().setManaged(isAdmin);
-
-            ruanganView.getBtnKeLaporanKerusakan().setVisible(true);
-            ruanganView.getBtnKeLaporanKerusakan().setManaged(true);
+            laporanView.aturAksesTerbatasTambahReset(isMahasiswa);
+            jadwalView.aturAksesReadOnly(isMahasiswa);
+            ruanganView.aturAksesReadOnly(isMahasiswa);
         }
     }
 }

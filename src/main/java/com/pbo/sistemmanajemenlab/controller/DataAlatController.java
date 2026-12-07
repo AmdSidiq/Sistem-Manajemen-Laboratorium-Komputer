@@ -112,21 +112,6 @@ public class DataAlatController {
                 onKeDashboard.run();
             }
         });
-        view.getBtnKeLaporanKerusakan().setOnAction(e -> {
-            if (onKeLaporanKerusakan != null) {
-                onKeLaporanKerusakan.run();
-            }
-        });
-        view.getBtnKeRuanganLab().setOnAction(e -> {
-            if (onKeRuanganLab != null) {
-                onKeRuanganLab.run();
-            }
-        });
-        view.getBtnKeManajemenUser().setOnAction(e -> {
-            if (onKeManajemenUser != null) {
-                onKeManajemenUser.run();
-            }
-        });
         view.getCmbKategori().setOnAction(e -> tanganiPerubahanKategori());
         view.getTableAlat().getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel != null) {

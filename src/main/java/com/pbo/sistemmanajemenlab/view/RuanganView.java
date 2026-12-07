@@ -33,9 +33,7 @@ public class RuanganView {
     private static final String STYLE_PANEL = "-fx-border-color: #CCCCCC; -fx-border-radius: 5; -fx-background-color: #F9F9F9; -fx-background-radius: 5;";
 
     private final VBox root;
-    private final Button btnKeDataAlat = new Button("← Data Alat");
-    private final Button btnKeLaporanKerusakan = new Button("Laporan Kerusakan →");
-    private final Button btnKeJadwalPenggunaan = new Button("Jadwal Penggunaan →");
+    private final Button btnKeDataAlat = new Button("← Dashboard");
 
     private final TextField txtCari = new TextField();
     private final Button btnCari = new Button("Cari");
@@ -57,6 +55,7 @@ public class RuanganView {
     private final Button btnEdit = new Button("Edit");
     private final Button btnHapus = new Button("Hapus");
     private final Button btnReset = new Button("Reset");
+    private final VBox formBox;
 
     private final TableView<Ruangan> tableRuangan = new TableView<>();
 
@@ -66,7 +65,7 @@ public class RuanganView {
     public RuanganView() {
         HBox topBar = buatTopBar();
         VBox panelCariDanCek = buatPanelCariDanCek();
-        VBox formBox = buatFormInput();
+        formBox = buatFormInput();
         konfigurasiTabel();
 
         root = new VBox(SPACING_UTAMA, topBar, panelCariDanCek, formBox, tableRuangan);
@@ -76,8 +75,6 @@ public class RuanganView {
 
     private HBox buatTopBar() {
         btnKeDataAlat.setStyle("-fx-background-color: #455A64; -fx-text-fill: white; -fx-font-weight: bold;");
-        btnKeLaporanKerusakan.setStyle("-fx-background-color: #E65100; -fx-text-fill: white; -fx-font-weight: bold;");
-        btnKeJadwalPenggunaan.setStyle("-fx-background-color: #5E35B1; -fx-text-fill: white; -fx-font-weight: bold;");
 
         Label lblJudul = new Label("Manajemen Data Ruangan Laboratorium");
         lblJudul.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
@@ -88,8 +85,10 @@ public class RuanganView {
         titleBox.setAlignment(Pos.CENTER);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
 
-        HBox navigasiKanan = new HBox(8, btnKeLaporanKerusakan, btnKeJadwalPenggunaan);
-        HBox topBar = new HBox(10, btnKeDataAlat, titleBox, navigasiKanan);
+        Region spacerKanan = new Region();
+        spacerKanan.setMinWidth(110);
+
+        HBox topBar = new HBox(10, btnKeDataAlat, titleBox, spacerKanan);
         topBar.setAlignment(Pos.CENTER);
         topBar.setPadding(new Insets(5, 0, 5, 0));
         return topBar;
@@ -244,6 +243,16 @@ public class RuanganView {
     }
 
     /**
+     * Mengatur mode tampilan hanya-baca (Read-Only) dengan menyembunyikan form CRUD ruangan.
+     *
+     * @param readOnly true untuk mode Read-Only (misal Mahasiswa), false untuk CRUD penuh
+     */
+    public void aturAksesReadOnly(boolean readOnly) {
+        formBox.setVisible(!readOnly);
+        formBox.setManaged(!readOnly);
+    }
+
+    /**
      * Menampilkan dialog informasi, peringatan, atau error kepada pengguna.
      *
      * @param tipe  jenis dialog {@link Alert.AlertType}
@@ -280,14 +289,6 @@ public class RuanganView {
 
     public Button getBtnKeDataAlat() {
         return btnKeDataAlat;
-    }
-
-    public Button getBtnKeLaporanKerusakan() {
-        return btnKeLaporanKerusakan;
-    }
-
-    public Button getBtnKeJadwalPenggunaan() {
-        return btnKeJadwalPenggunaan;
     }
 
     public TextField getTxtCari() {
